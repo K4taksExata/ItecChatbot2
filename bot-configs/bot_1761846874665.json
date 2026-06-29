@@ -1,0 +1,14 @@
+{
+  "id": "bot_1761846874665",
+  "name": "Bot bot_1761846874665",
+  "openaiApiKey": "",
+  "model": "gpt-3.5-turbo",
+  "maxTokens": 500,
+  "temperature": 0.7,
+  "systemPrompt": "Você é um assistente virtual útil e amigável.",
+  "customPrompts": [],
+  "uploadedFiles": [],
+  "status": "stopped",
+  "qrCode": null,
+  "lastActivity": null
+}

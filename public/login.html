@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Itec Chatbot</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --secondary-color: #059669;
+            --accent-color: #34d399;
+            --success-color: #10b981;
+            --dark-bg: #0f172a;
+            --darker-bg: #1e293b;
+            --text-light: #ffffff;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            box-sizing: border-box;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 1.25rem;
+            width: 100%;
+            max-width: 350px;
+            max-height: 90vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-color);
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .logo-icon i {
+            font-size: 1.4rem;
+            color: white;
+        }
+
+        .logo-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 0.75rem;
+            position: relative;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control {
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 0.7rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+            background: white;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group .form-control {
+            padding-left: 3rem;
+        }
+
+        .input-group-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            z-index: 3;
+        }
+
+        .btn-login {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+        }
+
+        .form-check-input {
+            margin-right: 0.5rem;
+        }
+
+        .form-check-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .forgot-password {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e1e5e9;
+        }
+
+        .divider span {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0 1rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .demo-credentials {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 10px;
+            padding: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .demo-credentials h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-credentials p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0.25rem 0;
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: none;
+            margin-bottom: 1rem;
+        }
+
+        .loading {
+            display: none;
+        }
+
+        .loading.show {
+            display: inline-block;
+        }
+
+        @media (max-width: 576px) {
+            body {
+                padding: 1rem 0.5rem;
+            }
+
+            .login-container {
+                max-width: 100%;
+                max-height: 95vh;
+                padding: 1rem;
+            }
+
+            .logo-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Dark theme */
+        body.dark-theme {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+        }
+
+        body.dark-theme .login-container {
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .form-control {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .form-control:focus {
+            background: var(--darker-bg);
+            border-color: var(--primary-color);
+        }
+
+        body.dark-theme .form-label {
+            color: var(--text-light);
+        }
+
+        body.dark-theme .logo-subtitle {
+            color: var(--text-muted);
+        }
+
+        body.dark-theme .form-check-label {
+            color: var(--text-muted);
+        }
+
+        body.dark-theme .divider span {
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-muted);
+        }
+
+        body.dark-theme .demo-credentials {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        body.dark-theme .demo-credentials h6 {
+            color: var(--accent-color);
+        }
+
+        body.dark-theme .demo-credentials p {
+            color: var(--text-muted);
+        }
+
+        /* Estilos para modal de registro */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #e1e5e9;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+        }
+
+        .modal-title {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        body.dark-theme .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .modal-header {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+        }
+
+        body.dark-theme .modal-title {
+            color: var(--accent-color);
+        }
+
+        body.dark-theme .text-muted {
+            color: var(--text-muted) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <h1 class="logo-title">Itec Chatbot</h1>
+            <p class="logo-subtitle">Painel de Gerenciamento de Bots</p>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <form id="loginForm">
+            <!-- <div class="demo-credentials">
+                <h6><i class="fas fa-info-circle"></i> Credenciais de Demonstração</h6>
+                <p><strong>Usuário:</strong> admin</p>
+                <p><strong>Senha:</strong> admin123</p>
+            </div> -->
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email</label>
+                <div class="input-group">
+                    <i class="fas fa-envelope input-group-icon"></i>
+                    <input type="email" class="form-control" id="email" name="email" required
+                        placeholder="Digite seu email" autocomplete="email">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Senha</label>
+                <div class="input-group">
+                    <i class="fas fa-lock input-group-icon"></i>
+                    <input type="password" class="form-control" id="password" name="password" required
+                        placeholder="Digite sua senha" autocomplete="current-password">
+                </div>
+            </div>
+
+            <div class="remember-forgot">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">
+                        Lembrar-me
+                    </label>
+                </div>
+                <a href="#" class="forgot-password" onclick="showForgotPassword()">
+                    Esqueceu a senha?
+                </a>
+            </div>
+
+            <button type="button" class="btn btn-login" onclick="handleLogin()">
+                <span class="loading" id="loadingSpinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </span>
+                <span id="loginText">Entrar</span>
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p class="text-muted small" style="color: #666; font-size: 0.9rem;">
+                Não tem conta?
+                <a href="#" onclick="showRegisterModal()"
+                    style="color: var(--primary-color); text-decoration: none; font-weight: 500;">
+                    Registre-se aqui
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal de Registro -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-plus"></i> Criar Nova Conta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="regName" class="form-label">Nome Completo</label>
+                            <div class="input-group">
+                                <i class="fas fa-user input-group-icon"></i>
+                                <input type="text" class="form-control" id="regName" required
+                                    placeholder="Digite seu nome completo">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="regEmail" class="form-label">Email</label>
+                            <div class="input-group">
+                                <i class="fas fa-envelope input-group-icon"></i>
+                                <input type="email" class="form-control" id="regEmail" required
+                                    placeholder="Digite seu email">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="regPassword" class="form-label">Senha</label>
+                            <div class="input-group">
+                                <i class="fas fa-lock input-group-icon"></i>
+                                <input type="password" class="form-control" id="regPassword" required minlength="6"
+                                    placeholder="Mínimo 6 caracteres">
+                            </div>
+                            <small class="text-muted">A senha deve ter pelo menos 6 caracteres</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminPassword" class="form-label">Senha de Administrador</label>
+                            <div class="input-group">
+                                <i class="fas fa-shield-alt input-group-icon"></i>
+                                <input type="password" class="form-control" id="adminPassword" required
+                                    placeholder="Digite a senha de administrador">
+                            </div>
+                            <small class="text-muted">Senha necessária para criar uma nova conta</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="handleRegister()">
+                        <i class="fas fa-user-plus"></i> Registrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // IMPORTANTE: Marcar que estamos na página de login ANTES de qualquer verificação
+        // Isso previne loops de redirecionamento
+        (function () {
+            'use strict';
+            sessionStorage.setItem('_onLoginPage', 'true');
+            sessionStorage.removeItem('_isRedirecting');
+            sessionStorage.removeItem('_redirectTime');
+            sessionStorage.removeItem('_lastRedirectAttempt');
+            console.log('[Login] Página de login carregada, flags limpas');
+        })();
+
+        // Verificar se já está logado - mas apenas se tiver token válido
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const authToken = localStorage.getItem('authToken');
+        const hasValidToken = authToken && authToken.length > 0;
+
+        // Só redirecionar se REALMENTE estiver logado (com token válido)
+        // Evitar redirecionamentos baseados apenas em isLoggedIn sem token
+        if (isLoggedIn === 'true' && hasValidToken) {
+            // Limpar flag de página de login antes de redirecionar
+            sessionStorage.removeItem('_onLoginPage');
+            window.location.replace('/dashboard');
+        } else {
+            // Se não tiver token válido, limpar isLoggedIn para evitar loops
+            if (isLoggedIn === 'true' && !hasValidToken) {
+                console.warn('[Login] Token inválido ou ausente, limpando estado de login');
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('authToken');
+            }
+        }
+
+
+        // Toggle theme
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('darkTheme', isDark);
+
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+
+            if (isDark) {
+                themeIcon.className = 'fas fa-sun';
+                themeText.textContent = 'Tema Claro';
+            } else {
+                themeIcon.className = 'fas fa-moon';
+                themeText.textContent = 'Tema Escuro';
+            }
+        }
+
+        // Carregar tema salvo
+        if (localStorage.getItem('darkTheme') === 'true') {
+            toggleTheme();
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type = 'danger') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'danger' ? 'exclamation-triangle' : 'check-circle'}"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alertDiv);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Esqueceu a senha
+        function showForgotPassword() {
+            showAlert('Para redefinir sua senha, entre em contato com o administrador do sistema.', 'info');
+        }
+
+        // Mostrar modal de registro
+        function showRegisterModal() {
+            const modal = new bootstrap.Modal(document.getElementById('registerModal'));
+            modal.show();
+        }
+
+        // Função de registro
+        async function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const adminPassword = document.getElementById('adminPassword').value;
+
+            // Validações
+            if (!name || !email || !password || !adminPassword) {
+                showAlert('Por favor, preencha todos os campos.', 'warning');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('A senha deve ter pelo menos 6 caracteres.', 'warning');
+                return;
+            }
+
+            if (!email.includes('@')) {
+                showAlert('Por favor, insira um email válido.', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, adminPassword, role: 'user' })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Conta criada com sucesso! Você pode fazer login agora.', 'success');
+
+                    // Fechar modal e limpar formulário
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('registerModal'));
+                    modal.hide();
+                    document.getElementById('registerForm').reset();
+
+                    // Preencher email no campo de login
+                    document.getElementById('email').value = email;
+                    document.getElementById('password').focus();
+                } else {
+                    showAlert(data.error || 'Erro ao criar conta. Tente novamente.', 'danger');
+                }
+            } catch (error) {
+                console.error('Erro no registro:', error);
+                showAlert('Erro ao conectar com o servidor. Verifique sua conexão.', 'danger');
+            }
+        }
+
+        // Função de login
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            // Mostrar loading
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const loginText = document.getElementById('loginText');
+            const submitBtn = document.querySelector('.btn-login');
+
+            loadingSpinner.classList.add('show');
+            loginText.textContent = 'Entrando...';
+            submitBtn.disabled = true;
+
+            try {
+                console.log('Tentando login com:', email, password);
+
+                // Autenticação via API
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.user) {
+                    // Limpar dados anteriores antes de salvar novos
+                    localStorage.clear();
+
+                    // Limpar flag de redirecionamento para evitar loops
+                    sessionStorage.removeItem('_isRedirecting');
+
+                    // Salvar token JWT e dados do usuário
+                    localStorage.setItem('isLoggedIn', 'true');
+                    if (data.token) {
+                        localStorage.setItem('authToken', data.token);
+                    } else {
+                        // Gerar token local se não vier do servidor
+                        const localToken = btoa(`${data.user.id}:${Date.now()}`);
+                        localStorage.setItem('authToken', localToken);
+                    }
+                    localStorage.setItem('userId', data.user.id);
+                    localStorage.setItem('adminId', data.user.id);
+                    localStorage.setItem('userName', data.user.name);
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userRole', data.user.role);
+                    localStorage.setItem('rememberMe', rememberMe);
+
+                    console.log('[Login] Usuário logado:', data.user.id, data.user.name, 'Role:', data.user.role);
+
+                    // Limpar todas as flags antes de redirecionar
+                    sessionStorage.removeItem('_onLoginPage');
+                    sessionStorage.removeItem('_isRedirecting');
+                    sessionStorage.removeItem('_redirectTime');
+
+                    // Redirecionar para o dashboard principal
+                    showAlert('Login realizado com sucesso! Redirecionando...', 'success');
+                    setTimeout(() => {
+                        window.location.replace('/dashboard');
+                    }, 500);
+                } else {
+                    showAlert(data.error || 'Credenciais inválidas', 'danger');
+                }
+            } catch (error) {
+                console.error('Erro no login:', error);
+                showAlert('Erro ao fazer login. Verifique a conexão.', 'danger');
+            } finally {
+                // Esconder loading
+                loadingSpinner.classList.remove('show');
+                loginText.textContent = 'Entrar';
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Auto-preenchimento para demonstração
+        document.addEventListener('DOMContentLoaded', function () {
+            const emailField = document.getElementById('email');
+            const passwordField = document.getElementById('password');
+
+            // Adicionar placeholder dinâmico
+            if (emailField) {
+                emailField.addEventListener('focus', function () {
+                    if (this.value === '') {
+                        this.placeholder = 'seuemail@exemplo.com';
+                    }
+                });
+            }
+
+            passwordField.addEventListener('focus', function () {
+                if (this.value === '') {
+                    this.placeholder = 'suasenha123';
+                }
+            });
+
+            // Teste de localStorage
+            console.log('LocalStorage disponível:', typeof (Storage) !== "undefined");
+            console.log('Valor atual isLoggedIn:', localStorage.getItem('isLoggedIn'));
+
+            // Adicionar evento de Enter nos campos
+            emailField.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    handleLogin();
+                }
+            });
+
+            passwordField.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    handleLogin();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

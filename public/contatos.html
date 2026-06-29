@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contatos - Itec Chatbot</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --secondary-color: #059669;
+            --accent-color: #34d399;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --darker-bg: #1e293b;
+            --text-light: #ffffff;
+            --text-muted: #94a3b8;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            color: var(--text-light);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 90px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar:hover {
+            width: 280px;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            min-height: 70px;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: opacity 0.3s ease;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .sidebar:hover .sidebar-brand {
+            justify-content: flex-start;
+        }
+
+        .sidebar-brand span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-brand span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-brand i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            min-width: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 1rem 0;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* IE e Edge */
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            display: none; /* Chrome, Safari e Opera */
+        }
+
+        .sidebar-menu .nav-item {
+            margin: 0.25rem 0;
+        }
+
+        .sidebar-menu .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 8px;
+            margin: 0.25rem 0.5rem;
+            position: relative;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link {
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            margin: 0.25rem 1rem;
+            justify-content: flex-start;
+        }
+
+        .sidebar-menu .nav-link span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-menu .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link:hover {
+            transform: translateX(5px);
+        }
+
+        .sidebar-menu .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .sidebar-menu .nav-link i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+            min-width: 24px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-footer {
+            padding: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+            position: relative;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .sidebar:hover .user-profile {
+            gap: 0.75rem;
+            justify-content: space-between;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar:hover .user-info {
+            display: flex;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .user-profile i.fa-chevron-down {
+            display: none;
+        }
+
+        .sidebar:hover .user-profile i.fa-chevron-down {
+            display: block;
+        }
+
+        .user-menu {
+            position: absolute;
+            bottom: 60px;
+            left: 10px;
+            right: 10px;
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.5rem;
+            display: none;
+            flex-direction: column;
+            z-index: 1010;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-menu.active {
+            display: flex;
+        }
+
+        .user-menu a {
+            padding: 0.5rem 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-menu a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        /* Layout */
+        .main-container {
+            margin-left: 90px;
+            padding: 2rem;
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+        }
+
+        .sidebar:hover ~ .main-container {
+            margin-left: 280px;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        body.dark-theme .page-header {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0;
+        }
+
+        body.dark-theme .page-header h1 {
+            color: var(--text-light);
+        }
+
+        /* Card Customizado */
+        .card-custom {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme .card-custom {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* Tabela */
+        .table-custom {
+            margin-top: 1rem;
+        }
+
+        .table-custom th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color);
+            padding: 1rem 0.75rem;
+        }
+
+        body.dark-theme .table-custom th {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .table-custom td {
+            padding: 1rem 0.75rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body.dark-theme .table-custom td {
+            border-bottom-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        body.dark-theme .table-custom tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-light);
+        }
+
+        /* Controles */
+        .form-control-custom {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.625rem 1rem;
+            color: #1e293b;
+            transition: all 0.2s ease;
+        }
+
+        body.dark-theme .form-control-custom {
+            background: #1e293b;
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .btn-primary-custom {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--secondary-color);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-custom {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: #475569;
+            font-weight: 600;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.dark-theme .btn-outline-custom {
+            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--text-muted);
+        }
+
+        .btn-outline-custom:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark-theme .btn-outline-custom:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        /* Notificações / Toasts */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 9999;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="fas fa-robot"></i>
+                <span>Itec Chatbot</span>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="atendimento.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Atendimento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="contatos.html">
+                        <i class="fas fa-address-book"></i>
+                        <span>Contatos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mensagens_rapidas.html">
+                        <i class="fas fa-bolt"></i>
+                        <span>Mensagens Rápidas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="usuarios.html">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Usuários do Sistema</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracao.html">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="kanban.html">
+                        <i class="fas fa-tasks"></i>
+                        <span>Kanban</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ajuda.html">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Ajuda</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <div class="user-profile" onclick="toggleUserMenu()">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div class="user-avatar" id="sidebarAvatar">U</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebarUserName">Carregando...</div>
+                        <div class="user-role" id="sidebarUserRole">-</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="user-menu" id="userMenu">
+                <a href="#" onclick="toggleTheme(); return false;">
+                    <i class="fas fa-moon"></i> Tema Escuro
+                </a>
+                <a href="#" onclick="logout(); return false;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1>
+                        <i class="fas fa-address-book text-success"></i>
+                        Contatos
+                    </h1>
+                </div>
+                <select id="botSelect" style="display: none;"></select>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="card-custom">
+            <!-- Barra de Ações -->
+            <div class="row g-3 align-items-center justify-content-between mb-4">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-color" style="border: 1px solid var(--border-color); border-radius: 8px 0 0 8px;">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control form-control-custom border-start-0" id="searchContact" placeholder="Buscar contato por nome ou número..." onkeyup="filterContacts()" style="border-radius: 0 8px 8px 0;">
+                    </div>
+                </div>
+                <div class="col-md-8 text-md-end d-flex gap-2 justify-content-md-end flex-wrap">
+                    <button class="btn btn-outline-custom" id="syncChatsBtn" onclick="syncChatsFromBot()" disabled>
+                        <i class="fas fa-sync-alt"></i> Sincronizar Conversas
+                    </button>
+                    <button class="btn btn-outline-custom" id="importCSVBtn" onclick="openImportCSVModal()" disabled>
+                        <i class="fas fa-file-import"></i> Importar CSV
+                    </button>
+                    <button class="btn btn-primary-custom" id="addContactBtn" onclick="openAddContactModal()" disabled>
+                        <i class="fas fa-plus"></i> Novo Contato
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabela de Contatos -->
+            <div class="table-responsive">
+                <table class="table table-custom table-hover">
+                    <thead>
+                        <tr>
+                            <th>Avatar</th>
+                            <th>Nome</th>
+                            <th>Telefone / WhatsApp</th>
+                            <th>JID</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contactsTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center p-5 text-muted">
+                                <i class="fas fa-info-circle fa-2x mb-3 text-secondary d-block"></i>
+                                Carregando contatos...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Contato -->
+    <div class="modal fade" id="addContactModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border-color);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title font-weight-bold" style="font-weight: 700;">Adicionar Novo Contato</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addContactForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Nome</label>
+                            <input type="text" class="form-control form-control-custom" id="contactName" required placeholder="Nome do contato">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Telefone / WhatsApp</label>
+                            <input type="text" class="form-control form-control-custom" id="contactPhone" required placeholder="Ex: 5527999998888" oninput="this.value = this.value.replace(/\D/g, '')">
+                            <div class="form-text text-muted small">Insira o código do país + DDD + número (somente números). Ex: 5527999998888.</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="submitContactForm()">Salvar Contato</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Importar CSV -->
+    <div class="modal fade" id="importCSVModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border-color);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title font-weight-bold" style="font-weight: 700;">Importar Contatos de CSV</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info border-0 text-dark" style="background: rgba(16, 185, 129, 0.15); font-size: 0.85rem;">
+                        <i class="fas fa-info-circle text-success me-2"></i>
+                        Cole a lista de contatos no formato <strong>Nome, Telefone</strong> (um por linha) ou selecione um arquivo CSV.
+                        <br>Exemplo:
+                        <br><code>José da Silva, 5527999998888</code>
+                        <br><code>Maria Souza, 5527988887777</code>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Selecione o arquivo CSV (.csv, .txt)</label>
+                        <input type="file" class="form-control form-control-custom" id="csvFileInput" accept=".csv,.txt" onchange="handleCSVFile(event)">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Ou cole os dados aqui</label>
+                        <textarea class="form-control form-control-custom" id="csvTextInput" rows="6" placeholder="Nome,Telefone&#10;Nome2,Telefone2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="submitCSVImport()">Importar Contatos</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div class="toast-container">
+        <div id="liveToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let bots = [];
+        let contacts = [];
+        let activeBotId = "";
+        let addContactModal = null;
+        let importCSVModal = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check Auth
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                window.location.href = '/login';
+                return;
+            }
+
+            // Iniciar Modais
+            addContactModal = new bootstrap.Modal(document.getElementById('addContactModal'));
+            importCSVModal = new bootstrap.Modal(document.getElementById('importCSVModal'));
+
+            // Nome do usuário
+            document.getElementById('sidebarUserName').innerText = localStorage.getItem('userName') || 'Administrador';
+            document.getElementById('sidebarUserRole').innerText = localStorage.getItem('userRole') || 'Admin';
+            const firstLetter = (localStorage.getItem('userName') || 'Admin').substring(0,1).toUpperCase();
+            document.getElementById('sidebarAvatar').innerText = firstLetter;
+
+            // Tema Escuro
+            const darkTheme = localStorage.getItem('darkTheme') === 'true';
+            if (darkTheme) {
+                document.body.classList.add('dark-theme');
+            }
+
+            loadBots();
+        });
+
+        function toggleUserMenu() {
+            document.getElementById('userMenu').classList.toggle('active');
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-theme');
+            localStorage.setItem('darkTheme', isDark);
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = '/login';
+        }
+
+        // Carregar lista de bots
+        async function loadBots() {
+            try {
+                const res = await fetch('/api/bots', {
+                    headers: { 'x-user-id': 'admin' }
+                });
+                const data = await res.json();
+                const botsList = Array.isArray(data) ? data : (data.success ? data.bots : []);
+                bots = botsList;
+                const botSelect = document.getElementById('botSelect');
+                botSelect.innerHTML = '';
+                bots.forEach(bot => {
+                    const opt = document.createElement('option');
+                    opt.value = bot.id;
+                    opt.innerText = bot.name;
+                    botSelect.appendChild(opt);
+                });
+
+                // Seleciona automaticamente o primeiro bot cadastrado
+                if (bots.length > 0) {
+                    botSelect.value = bots[0].id;
+                    changeBot();
+                } else {
+                    // Se não houver bot cadastrado
+                    const tbody = document.getElementById('contactsTableBody');
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center p-5 text-muted">
+                                <i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning d-block"></i>
+                                Nenhum bot conectado ao sistema. Cadastre um bot nas Configurações primeiro.
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (err) {
+                showToast('Erro ao carregar bots', 'danger');
+            }
+        }
+
+        // Mudar de bot selecionado
+        function changeBot() {
+            activeBotId = document.getElementById('botSelect').value;
+            const buttons = [
+                document.getElementById('syncChatsBtn'),
+                document.getElementById('importCSVBtn'),
+                document.getElementById('addContactBtn')
+            ];
+            
+            if (activeBotId) {
+                buttons.forEach(btn => btn.removeAttribute('disabled'));
+                loadContacts();
+            } else {
+                buttons.forEach(btn => btn.setAttribute('disabled', 'true'));
+                contacts = [];
+                renderContacts();
+            }
+        }
+
+        // Carregar contatos do bot
+        async function loadContacts() {
+            try {
+                const tbody = document.getElementById('contactsTableBody');
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center p-5 text-muted">
+                            <div class="spinner-border text-success" role="status">
+                                <span class="visually-hidden">Carregando...</span>
+                            </div>
+                            <div class="mt-2">Carregando contatos...</div>
+                        </td>
+                    </tr>
+                `;
+
+                const res = await fetch(`/api/contacts?botId=${activeBotId}`, {
+                    headers: { 'x-user-id': 'admin' }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    contacts = data.contacts;
+                    renderContacts();
+                } else {
+                    showToast('Erro ao listar contatos', 'danger');
+                }
+            } catch (e) {
+                showToast('Erro de conexão ao buscar contatos', 'danger');
+            }
+        }
+
+        // Renderizar contatos na tabela
+        function renderContacts() {
+            const tbody = document.getElementById('contactsTableBody');
+            tbody.innerHTML = '';
+
+            if (!activeBotId) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center p-5 text-muted">
+                            <i class="fas fa-info-circle fa-2x mb-3 text-secondary d-block"></i>
+                            Selecione um bot para listar e gerenciar seus contatos.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const query = document.getElementById('searchContact').value.toLowerCase().trim();
+            const filtered = contacts.filter(c => {
+                return (c.name || '').toLowerCase().includes(query) || (c.phoneNumber || '').includes(query);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center p-5 text-muted">
+                            Nenhum contato encontrado.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtered.forEach(c => {
+                const tr = document.createElement('tr');
+                const initials = (c.name || '?').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                
+                let avatarHtml = `<div class="contact-avatar">${initials}</div>`;
+                if (c.profilePicUrl) {
+                    avatarHtml = `<img src="${c.profilePicUrl}" class="contact-avatar" style="object-fit: cover;" onerror="this.onerror=null; this.outerHTML='<div class=&quot;contact-avatar&quot;>${initials}</div>';" />`;
+                }
+
+                tr.innerHTML = `
+                    <td>
+                        ${avatarHtml}
+                    </td>
+                    <td>
+                        <strong class="text-dark-theme-light">${c.name || 'Sem Nome'}</strong>
+                    </td>
+                    <td>
+                        <i class="fab fa-whatsapp text-success me-1"></i>
+                        <span>${c.phoneNumber}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary font-monospace" style="font-size: 0.8rem;">${c.jid || '-'}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-success me-2" onclick="startChat('${c.phoneNumber}', '${encodeURIComponent(c.name)}')">
+                            <i class="fas fa-comment"></i> Conversar
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteContact('${c.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Filtrar contatos localmente
+        function filterContacts() {
+            renderContacts();
+        }
+
+        // Sincronizar conversas existentes do WhatsApp
+        async function syncChatsFromBot() {
+            if (!activeBotId) return;
+
+            const btn = document.getElementById('syncChatsBtn');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Sincronizando...`;
+            btn.setAttribute('disabled', 'true');
+
+            try {
+                const res = await fetch('/api/contacts/sync-chats', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-user-id': 'admin' },
+                    body: JSON.stringify({ botId: activeBotId })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`Sincronização concluída! ${data.count} contato(s) importado(s)/atualizado(s).`, 'success');
+                    loadContacts();
+                } else {
+                    showToast('Erro ao sincronizar contatos.', 'danger');
+                }
+            } catch (e) {
+                showToast('Falha na requisição de sincronização.', 'danger');
+            } finally {
+                btn.innerHTML = originalContent;
+                btn.removeAttribute('disabled');
+            }
+        }
+
+        // Abrir modais
+        function openAddContactModal() {
+            document.getElementById('addContactForm').reset();
+            addContactModal.show();
+        }
+
+        function openImportCSVModal() {
+            document.getElementById('csvFileInput').value = '';
+            document.getElementById('csvTextInput').value = '';
+            importCSVModal.show();
+        }
+
+        // Criar contato manual
+        async function submitContactForm() {
+            const name = document.getElementById('contactName').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+
+            if (!name || !phone) {
+                showToast('Preencha todos os campos.', 'warning');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/contacts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-user-id': 'admin' },
+                    body: JSON.stringify({ botId: activeBotId, name, phoneNumber: phone })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Contato adicionado com sucesso!', 'success');
+                    addContactModal.hide();
+                    loadContacts();
+                } else {
+                    showToast('Erro ao adicionar contato.', 'danger');
+                }
+            } catch (e) {
+                showToast('Erro de rede ao adicionar contato.', 'danger');
+            }
+        }
+
+        // Ler arquivo CSV
+        function handleCSVFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('csvTextInput').value = e.target.result;
+            };
+            reader.readAsText(file);
+        }
+
+        // Submeter CSV importado
+        async function submitCSVImport() {
+            const text = document.getElementById('csvTextInput').value.trim();
+            if (!text) {
+                showToast('Forneça ou cole algum dado de contatos para importação.', 'warning');
+                return;
+            }
+
+            const parsedContacts = [];
+            const lines = text.split(/\r?\n/);
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Suporta separadores de vírgula ou ponto e vírgula
+                const cols = line.split(/[;,]/);
+                if (cols.length >= 2) {
+                    const name = cols[0].trim().replace(/^["']|["']$/g, '');
+                    const phone = cols[1].trim().replace(/^["']|["']$/g, '').replace(/\D/g, '');
+                    if (name && phone) {
+                        parsedContacts.push({ name, phoneNumber: phone });
+                    }
+                }
+            }
+
+            if (parsedContacts.length === 0) {
+                showToast('Nenhum contato válido encontrado no padrão (Nome, Telefone).', 'warning');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/contacts/import-array', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-user-id': 'admin' },
+                    body: JSON.stringify({ botId: activeBotId, contacts: parsedContacts })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`${data.count} contato(s) importado(s) com sucesso!`, 'success');
+                    importCSVModal.hide();
+                    loadContacts();
+                } else {
+                    showToast('Erro ao importar contatos.', 'danger');
+                }
+            } catch (e) {
+                showToast('Erro ao processar importação no servidor.', 'danger');
+            }
+        }
+
+        // Deletar Contato
+        async function deleteContact(id) {
+            if (!confirm('Deseja realmente excluir este contato?')) return;
+
+            try {
+                const res = await fetch('/api/contacts/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-user-id': 'admin' },
+                    body: JSON.stringify({ botId: activeBotId, id })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Contato excluído.', 'success');
+                    loadContacts();
+                } else {
+                    showToast('Erro ao excluir contato.', 'danger');
+                }
+            } catch (e) {
+                showToast('Erro de rede ao excluir contato.', 'danger');
+            }
+        }
+
+        // Ir para Atendimento conversando com este contato
+        function startChat(phone, name) {
+            window.location.href = `atendimento.html?botId=${activeBotId}&phone=${phone}&name=${name}`;
+        }
+
+        // Mostrar Notificação Toast
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastBody = document.getElementById('toastMessage');
+            
+            toastEl.className = `toast align-items-center text-white border-0 bg-${type === 'danger' ? 'danger' : type === 'warning' ? 'warning' : 'success'}`;
+            toastBody.innerText = message;
+
+            const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+            toast.show();
+        }
+    </script>
+</body>
+
+</html>

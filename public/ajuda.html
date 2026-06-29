@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Ajuda - Itec Chatbot</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <style>
+        /* Help Chat Widget Styles */
+        .help-chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .chat-toggle-btn {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chat-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .chat-toggle-btn i {
+            color: white;
+            font-size: 24px;
+        }
+
+        .chat-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 420px;
+            height: 600px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-window.show {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-avatar i {
+            font-size: 18px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .bot-message .message-content {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-message .message-content {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message-content p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .quick-questions {
+            margin-bottom: 10px;
+        }
+
+        .quick-question-btn {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            padding: 6px 12px;
+            margin: 2px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-question-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .input-group {
+            display: flex;
+        }
+
+        .input-group .form-control {
+            border-radius: 25px 0 0 25px;
+            border-right: none;
+            padding: 12px 15px;
+        }
+
+        .input-group .btn {
+            border-radius: 0 25px 25px 0;
+            padding: 12px 15px;
+        }
+
+        /* Dark theme adjustments */
+        body.dark-theme .chat-window {
+            background: #1a1a1a;
+            border: 1px solid #333;
+        }
+
+        body.dark-theme .chat-messages {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .bot-message .message-content {
+            background: #3a3a3a;
+            border-color: #555;
+            color: #fff;
+        }
+
+        body.dark-theme .chat-input-container {
+            background: #1a1a1a;
+            border-top-color: #333;
+        }
+
+        body.dark-theme .quick-question-btn {
+            background: #3a3a3a;
+            border-color: #555;
+            color: #fff;
+        }
+
+        body.dark-theme .quick-question-btn:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        body.dark-theme .input-group .form-control {
+            background: #3a3a3a;
+            border-color: #555;
+            color: #fff;
+        }
+
+        body.dark-theme .input-group .form-control:focus {
+            background: #3a3a3a;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-window {
+                width: 350px;
+                height: 500px;
+            }
+
+            .help-chat-widget {
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+    <link href="profile-modal.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --secondary-color: #059669;
+            --accent-color: #34d399;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --darker-bg: #1e293b;
+            --text-light: #ffffff;
+            --text-muted: #94a3b8;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .navbar {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(20px);
+        }
+
+        body.dark-theme .card {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .card-header {
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-brand i {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn-info {
+            background: var(--accent-color);
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-info:hover {
+            background: var(--primary-color);
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 16px 16px 0 0 !important;
+            padding: 1.5rem;
+        }
+
+        .card-header h5 {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        body.dark-theme .user-info {
+            color: var(--text-light);
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 80px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar:hover {
+            width: 280px;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            min-height: 70px;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: opacity 0.3s ease;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .sidebar:hover .sidebar-brand {
+            justify-content: flex-start;
+        }
+
+        .sidebar-brand span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-brand span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-brand i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            min-width: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 1rem 0;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* IE e Edge */
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            display: none; /* Chrome, Safari e Opera */
+        }
+
+        .sidebar-menu .nav-item {
+            margin: 0.25rem 0;
+        }
+
+        .sidebar-menu .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 8px;
+            margin: 0.25rem 0.5rem;
+            position: relative;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link {
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            margin: 0.25rem 1rem;
+            justify-content: flex-start;
+        }
+
+        .sidebar-menu .nav-link span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-menu .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link:hover {
+            transform: translateX(5px);
+        }
+
+        .sidebar-menu .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-menu .nav-link i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+            min-width: 24px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-footer {
+            padding: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0.5rem;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .user-profile {
+            gap: 0.75rem;
+            justify-content: space-between;
+        }
+
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar:hover .user-profile:hover {
+            transform: translateX(2px);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .user-info {
+            opacity: 1;
+            width: auto;
+        }
+
+        .user-name {
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .user-menu {
+            position: absolute;
+            bottom: 100%;
+            left: 0.5rem;
+            right: 0.5rem;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: none;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar:hover .user-menu {
+            left: 1rem;
+            right: 1rem;
+        }
+
+        .user-menu.show {
+            display: block;
+        }
+
+        .user-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .user-menu a span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .user-menu a span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .user-menu a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .user-menu a i {
+            width: 20px;
+            text-align: center;
+            min-width: 20px;
+            flex-shrink: 0;
+        }
+
+
+        /* Main Content */
+        .main-content {
+            margin-left: 90px;
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        body.dark-theme .top-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        body.dark-theme .page-title {
+            color: var(--text-light);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Dark theme adjustments */
+        body.dark-theme .sidebar {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        body.dark-theme .sidebar-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-theme .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 280px;
+                transform: translateX(-100%);
+            }
+
+            .sidebar:hover {
+                width: 280px;
+            }
+
+            .sidebar .sidebar-brand span,
+            .sidebar .sidebar-menu .nav-link span,
+            .sidebar .user-info,
+            .sidebar .user-menu a span {
+                opacity: 1 !important;
+                width: auto !important;
+            }
+
+            .sidebar .sidebar-menu .nav-link {
+                justify-content: flex-start !important;
+                margin: 0.25rem 1rem !important;
+            }
+
+            .sidebar .user-profile {
+                justify-content: space-between !important;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .top-bar {
+                padding: 1rem;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Profile Modal Styles */
+        #profileModal .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #profileModal .modal-header {
+            background: rgba(0, 123, 255, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #profileModal .modal-title {
+            color: var(--text-light);
+        }
+
+        #profileModal .modal-body {
+            background: transparent;
+        }
+
+        #profileModal .modal-footer {
+            background: rgba(15, 23, 42, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #profileModal .form-control,
+        #profileModal .form-select {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+        }
+
+        #profileModal .form-control:focus,
+        #profileModal .form-select:focus {
+            background: rgba(15, 23, 42, 1);
+            border-color: var(--primary-color);
+            color: var(--text-light);
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        #profileModal .form-label {
+            color: var(--text-light);
+        }
+
+        #profileModal .text-muted {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+
+        #profileModal h6 {
+            color: var(--text-light);
+        }
+
+        #profileModal hr {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #profileModal .btn-close {
+            filter: invert(1);
+        }
+
+        /* Light theme modal styles */
+        body:not(.dark-theme) #profileModal .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+        }
+
+        body:not(.dark-theme) #profileModal .modal-header {
+            background: rgba(0, 123, 255, 0.1);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body:not(.dark-theme) #profileModal .modal-title {
+            color: var(--primary-color);
+        }
+
+        body:not(.dark-theme) #profileModal .modal-footer {
+            background: rgba(248, 249, 250, 0.5);
+            border-top: 1px solid var(--border-color);
+        }
+
+        body:not(.dark-theme) #profileModal .form-control,
+        body:not(.dark-theme) #profileModal .form-select {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        body:not(.dark-theme) #profileModal .form-control:focus,
+        body:not(.dark-theme) #profileModal .form-select:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: var(--primary-color);
+            color: var(--text-dark);
+        }
+
+        body:not(.dark-theme) #profileModal .form-label {
+            color: var(--text-dark);
+        }
+
+        body:not(.dark-theme) #profileModal .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        body:not(.dark-theme) #profileModal h6 {
+            color: var(--text-dark);
+        }
+
+        body:not(.dark-theme) #profileModal hr {
+            border-color: var(--border-color);
+        }
+
+        /* Avatar improvements */
+        #profileModal .profile-avatar-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        #profileModal .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-color);
+            object-fit: cover;
+        }
+
+        #profileModal .avatar-overlay {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #profileModal .profile-avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        #profileModal .avatar-overlay .btn {
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Form improvements */
+        #profileModal .form-control,
+        #profileModal .form-select {
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+
+        #profileModal .form-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* Section headers */
+        #profileModal h6 {
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Theme options styling */
+        #profileModal .theme-options {
+            margin: 0;
+            padding: 0;
+        }
+
+        #profileModal .theme-options .form-check {
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+            margin-left: 0;
+            margin-right: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        #profileModal .theme-options .form-check:hover {
+            background: rgba(0, 123, 255, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        #profileModal .theme-options .form-check-input {
+            margin: 0;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        #profileModal .theme-options .form-check-label {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        #profileModal .theme-options .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* Color picker styling */
+        #profileModal .color-picker {
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+
+        #profileModal .form-control-color {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Button improvements */
+        #profileModal .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+        }
+
+        /* Additional alignment fixes */
+        #profileModal .theme-options .form-check {
+            position: relative;
+        }
+
+        #profileModal .theme-options .form-check-input {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        #profileModal .theme-options .form-check-label {
+            padding-left: 40px;
+            cursor: pointer;
+        }
+
+        #profileModal .color-picker {
+            justify-content: flex-start;
+        }
+
+        /* Métricas específicas */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            border: none;
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-color);
+        }
+
+        body.dark-theme .metric-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.7));
+        }
+
+        .metric-card.primary::before {
+            background: var(--primary-color);
+        }
+
+        .metric-card.success::before {
+            background: var(--success-color);
+        }
+
+        .metric-card.warning::before {
+            background: var(--warning-color);
+        }
+
+        .metric-card.danger::before {
+            background: var(--danger-color);
+        }
+
+        .metric-card.info::before {
+            background: var(--accent-color);
+        }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+            color: white;
+        }
+
+        .metric-icon.primary {
+            background: var(--primary-color);
+        }
+
+        .metric-icon.success {
+            background: var(--success-color);
+        }
+
+        .metric-icon.warning {
+            background: var(--warning-color);
+        }
+
+        .metric-icon.danger {
+            background: var(--danger-color);
+        }
+
+        .metric-icon.info {
+            background: var(--accent-color);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-weight: 600;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .metric-change {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .metric-change.positive {
+            color: var(--success-color);
+        }
+
+        .metric-change.negative {
+            color: var(--danger-color);
+        }
+
+        .metric-change.neutral {
+            color: var(--text-muted);
+        }
+
+        /* Filtros */
+        .filters-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(20px);
+        }
+
+        body.dark-theme .filters-section {
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .filters-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        body.dark-theme .filter-label {
+            color: var(--text-light);
+        }
+
+        .filter-select {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+        }
+
+        body.dark-theme .filter-select {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+        }
+
+        /* Gráficos */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(20px);
+        }
+
+        body.dark-theme .chart-container {
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.dark-theme .chart-title {
+            color: var(--text-light);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Tabela de consumo */
+        .consumption-table {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(20px);
+        }
+
+        body.dark-theme .consumption-table {
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table th {
+            border: none;
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary-color);
+            font-weight: 700;
+            padding: 1rem;
+        }
+
+        .table td {
+            border: none;
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        body.dark-theme .table th {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .table tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-theme .table tbody tr:hover {
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .bot-status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-inactive {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .consumption-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        body.dark-theme .consumption-bar {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .consumption-fill {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .consumption-fill.high {
+            background: var(--danger-color);
+        }
+
+        .consumption-fill.medium {
+            background: var(--warning-color);
+        }
+
+        .consumption-fill.low {
+            background: var(--success-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h5 {
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+
+        body.dark-theme .empty-state {
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+
+            .filters-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-select {
+                min-width: auto;
+            }
+
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="fas fa-robot"></i>
+                <span>Itec Chatbot</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="atendimento.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Atendimento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="contatos.html">
+                        <i class="fas fa-address-book"></i>
+                        <span>Contatos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mensagens_rapidas.html">
+                        <i class="fas fa-bolt"></i>
+                        <span>Mensagens Rápidas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="usuarios.html">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Usuários do Sistema</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracao.html">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="kanban.html">
+                        <i class="fas fa-tasks"></i>
+                        <span>Kanban</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="ajuda.html">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Ajuda</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile" onclick="openProfileTab()" style="cursor: pointer;">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="userDisplay">Admin</div>
+                    <div class="user-role">Administrador</div>
+                </div>
+            </div>
+
+            <div class="user-menu" id="userMenu">
+                <a href="#" onclick="showSection('profile')">
+                    <i class="fas fa-user-edit"></i>
+                    <span>Meu Perfil</span>
+                </a>
+                <a href="#" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <h1 class="page-title">Central de Ajuda</h1>
+            </div>
+            <div class="top-bar-right">
+                <button class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()" title="Alternar Tema">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4">
+            <!-- Welcome Section -->
+            <div class="row mb-4 fade-in">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Bem-vindo à Central de Ajuda!</strong> Aqui você encontrará todas as informações
+                        necessárias para usar o sistema Itec Chatbot.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Start -->
+            <div class="row mb-4 fade-in">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0">
+                                <i class="fas fa-rocket me-2"></i>
+                                Início Rápido
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stats-card text-white bg-primary">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-plus-circle fa-2x mb-3"></i>
+                                            <h5>Criar Bot</h5>
+                                            <p class="mb-0">Clique em "Novo Bot" no Dashboard para criar seu primeiro
+                                                chatbot</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stats-card text-white bg-success">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-key fa-2x mb-3"></i>
+                                            <h5>Configurar IA</h5>
+                                            <p class="mb-0">Adicione sua API Key da OpenAI nas configurações</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stats-card text-white bg-warning">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-play fa-2x mb-3"></i>
+                                            <h5>Iniciar Bot</h5>
+                                            <p class="mb-0">Use o botão "Iniciar" para ativar seu chatbot</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stats-card text-white bg-info">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-qrcode fa-2x mb-3"></i>
+                                            <h5>Conectar WhatsApp</h5>
+                                            <p class="mb-0">Escaneie o QR Code para conectar ao WhatsApp</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="row mb-4 fade-in">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0">
+                                <i class="fas fa-star me-2"></i>
+                                Principais Funcionalidades
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-primary text-white rounded-circle p-3 me-3">
+                                                <i class="fas fa-robot"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-2">Gerenciamento de Bots</h5>
+                                            <p class="mb-0">Crie, configure e gerencie múltiplos chatbots
+                                                simultaneamente.</p>
+                                            <ul class="mt-2">
+                                                <li>Criar novos bots com configurações personalizadas</li>
+                                                <li>Iniciar e parar bots individualmente</li>
+                                                <li>Monitorar status em tempo real</li>
+                                                <li>Configurar modelos de IA (GPT-3.5, GPT-4)</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-success text-white rounded-circle p-3 me-3">
+                                                <i class="fas fa-brain"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-2">Integração com IA</h5>
+                                            <p class="mb-0">Conecte com os melhores modelos de inteligência artificial.
+                                            </p>
+                                            <ul class="mt-2">
+                                                <li>Suporte a GPT-3.5 Turbo, GPT-4 e GPT-4 Turbo</li>
+                                                <li>Configuração de temperatura e tokens</li>
+                                                <li>Histórico de conversas</li>
+                                                <li>Respostas contextuais inteligentes</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-warning text-white rounded-circle p-3 me-3">
+                                                <i class="fas fa-file-upload"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-2">Upload de Arquivos</h5>
+                                            <p class="mb-0">Envie documentos para treinar seus bots.</p>
+                                            <ul class="mt-2">
+                                                <li>Suporte a PDF e arquivos de texto</li>
+                                                <li>Extração automática de conteúdo</li>
+                                                <li>Indexação para busca rápida</li>
+                                                <li>Gerenciamento de arquivos por bot</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="row mb-4 fade-in">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0">
+                                <i class="fas fa-question-circle me-2"></i>
+                                Perguntas Frequentes
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="accordion" id="faqAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq1">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapse1">
+                                            Como configurar minha API Key da OpenAI?
+                                        </button>
+                                    </h2>
+                                    <div id="collapse1" class="accordion-collapse collapse show"
+                                        data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            Acesse a página de Configurações, vá para a aba "API" e insira sua chave da
+                                            OpenAI. Certifique-se de que sua conta tem créditos suficientes.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq2">
+                                        <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#collapse2">
+                                            Meu bot não está respondendo no WhatsApp, o que fazer?
+                                        </button>
+                                    </h2>
+                                    <div id="collapse2" class="accordion-collapse collapse"
+                                        data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            Verifique se o bot está ativo, se o QR Code foi escaneado corretamente e se
+                                            há créditos na sua conta OpenAI. Reinicie o bot se necessário.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq3">
+                                        <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#collapse3">
+                                            Posso usar diferentes modelos de IA para cada bot?
+                                        </button>
+                                    </h2>
+                                    <div id="collapse3" class="accordion-collapse collapse"
+                                        data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            Sim! Cada bot pode ser configurado com um modelo diferente (GPT-3.5, GPT-4,
+                                            etc.) e parâmetros específicos como temperatura e tokens máximos.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq4">
+                                        <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#collapse4">
+                                            Quais formatos de arquivo são suportados?
+                                        </button>
+                                    </h2>
+                                    <div id="collapse4" class="accordion-collapse collapse"
+                                        data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            Atualmente suportamos arquivos PDF e TXT. O sistema extrai automaticamente o
+                                            texto dos PDFs para uso nos bots.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commands -->
+            <div class="row mb-4 fade-in">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0">
+                                <i class="fas fa-terminal me-2"></i>
+                                Comandos do WhatsApp
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-success">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Dica:</strong> Todos os comandos começam com "!" e funcionam tanto em conversas
+                                privadas quanto em grupos.
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-primary mb-3">Comandos Básicos</h6>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <code>!help</code>
+                                            <span class="badge bg-primary">Ajuda</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <code>!status</code>
+                                            <span class="badge bg-success">Status do Bot</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <code>!info</code>
+                                            <span class="badge bg-info">Informações</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-primary mb-3">Comandos Avançados</h6>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <code>!reset</code>
+                                            <span class="badge bg-warning">Resetar Conversa</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <code>!model</code>
+                                            <span class="badge bg-secondary">Modelo Atual</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <code>!ping</code>
+                                            <span class="badge bg-success">Teste de Conexão</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="row mb-4 fade-in">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0">
+                                <i class="fas fa-envelope me-2"></i>
+                                Suporte e Contato
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-primary mb-3">Informações de Contato</h6>
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="fas fa-envelope text-primary me-3"></i>
+                                        <div>
+                                            <strong>Email</strong><br>
+                                            <small class="text-muted">suporte@itecchatbot.com</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="fas fa-phone text-primary me-3"></i>
+                                        <div>
+                                            <strong>Telefone</strong><br>
+                                            <small class="text-muted">+55 (11) 99999-9999</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="fas fa-clock text-primary me-3"></i>
+                                        <div>
+                                            <strong>Horário de Atendimento</strong><br>
+                                            <small class="text-muted">Segunda a Sexta: 9h às 18h</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-primary mb-3">Envie sua Dúvida</h6>
+                                    <form>
+                                        <div class="mb-3">
+                                            <label class="form-label">Nome</label>
+                                            <input type="text" class="form-control" placeholder="Seu nome">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Email</label>
+                                            <input type="email" class="form-control" placeholder="seu@email.com">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Assunto</label>
+                                            <select class="form-select">
+                                                <option>Dúvida Técnica</option>
+                                                <option>Problema com Bot</option>
+                                                <option>Sugestão</option>
+                                                <option>Outro</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Mensagem</label>
+                                            <textarea class="form-control" rows="4"
+                                                placeholder="Descreva sua dúvida ou problema..."></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-paper-plane me-2"></i>
+                                            Enviar Mensagem
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Função para fazer requisições autenticadas
+        async function authenticatedFetch(url, options = {}) {
+            const authToken = localStorage.getItem('authToken');
+            const userId = localStorage.getItem('userId') || localStorage.getItem('adminId');
+
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+
+            // Adicionar token de autenticação se disponível
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+
+            // Adicionar user ID no header se disponível
+            if (userId) {
+                headers['x-user-id'] = userId;
+            }
+
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers
+                });
+
+                // Se receber 401, redirecionar para login
+                if (response.status === 401) {
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = '/login';
+                    throw new Error('Sessão expirada. Redirecionando para login...');
+                }
+
+                return response;
+            } catch (error) {
+                // Se já for erro de redirecionamento, apenas propagar
+                if (error.message && error.message.includes('Sessão expirada')) {
+                    throw error;
+                }
+                console.error('Erro na requisição:', error);
+                throw error;
+            }
+        }
+
+        // User menu toggle
+        document.addEventListener('DOMContentLoaded', function () {
+            // Verificar se está logado - mas NÃO redirecionar se app.js já está tratando isso
+            // O app.js já cuida do redirecionamento, então não precisamos fazer aqui
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn !== 'true') {
+                // Não redirecionar aqui - deixar o app.js fazer isso para evitar loops
+                console.log('[Ajuda] Usuário não está logado, app.js irá redirecionar');
+                return;
+            }
+
+            loadUserInfo();
+            if (typeof checkAdminAccess === 'function') {
+                checkAdminAccess();
+            }
+
+            const userProfile = document.querySelector('.user-profile');
+            const userMenu = document.getElementById('userMenu');
+
+            if (userProfile && userMenu) {
+                userProfile.addEventListener('click', function () {
+                    userMenu.classList.toggle('show');
+                });
+
+                // Close menu when clicking outside
+                document.addEventListener('click', function (e) {
+                    if (!userProfile.contains(e.target)) {
+                        userMenu.classList.remove('show');
+                    }
+                });
+            }
+        });
+
+        // Logout function
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('username');
+                localStorage.removeItem('rememberMe');
+                showAlert('Logout realizado com sucesso!', 'success');
+
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1000);
+            }
+        }
+
+        // Função para abrir configurações de perfil
+        function openProfileTab() {
+            // Redirecionar para a página de configurações na aba de usuários
+            window.location.href = '/configuracao#users';
+        }
+
+        // Profile functions
+        function changeAvatar() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        document.getElementById('profileAvatar').src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+
+        // Show section function (for compatibility)
+        function showSection(section) {
+            console.log('Show section:', section);
+        }
+
+        // Funções de compatibilidade com app.js
+        async function manageBot(botId) {
+            window.currentBotId = botId;
+            showAlert('Função de gerenciamento disponível apenas no Dashboard', 'info');
+        }
+
+        async function startBot(botId = window.currentBotId) {
+            if (!botId) {
+                showAlert('Nenhum bot selecionado', 'warning');
+                return;
+            }
+
+            try {
+                const response = await authenticatedFetch(`/api/bots/${botId}/start`, {
+                    method: 'POST'
+                });
+                if (response.ok) {
+                    showAlert('Bot iniciado com sucesso!', 'success');
+                } else {
+                    const error = await response.json();
+                    showAlert(error.error, 'danger');
+                }
+            } catch (error) {
+                console.error('Erro ao iniciar bot:', error);
+                showAlert('Erro ao iniciar bot', 'danger');
+            }
+        }
+
+        async function stopBot(botId = window.currentBotId) {
+            if (!botId) {
+                showAlert('Nenhum bot selecionado', 'warning');
+                return;
+            }
+
+            try {
+                const response = await authenticatedFetch(`/api/bots/${botId}/stop`, {
+                    method: 'POST'
+                });
+                if (response.ok) {
+                    showAlert('Bot parado com sucesso!', 'success');
+                } else {
+                    const error = await response.json();
+                    showAlert(error.error, 'danger');
+                }
+            } catch (error) {
+                console.error('Erro ao parar bot:', error);
+                showAlert('Erro ao parar bot', 'danger');
+            }
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'danger' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 5000);
+        }
+
+
+        // Carregar informações do usuário
+        function loadUserInfo() {
+            const username = localStorage.getItem('username') || 'Admin';
+            const userDisplay = document.getElementById('userDisplay');
+            if (userDisplay) {
+                userDisplay.textContent = username;
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('username');
+                localStorage.removeItem('rememberMe');
+                showAlert('Logout realizado com sucesso!', 'success');
+
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1000);
+            }
+        }
+
+        // Help Chat Functions
+        let chatOpen = false;
+
+        function toggleHelpChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            const chatBadge = document.getElementById('chatBadge');
+
+            chatOpen = !chatOpen;
+
+            if (chatOpen) {
+                chatWindow.classList.add('show');
+                chatBadge.style.display = 'none';
+            } else {
+                chatWindow.classList.remove('show');
+            }
+        }
+
+        function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+
+            if (message) {
+                addUserMessage(message);
+                chatInput.value = '';
+
+                // Simular resposta do bot
+                setTimeout(() => {
+                    const response = getBotResponse(message);
+                    addBotMessage(response);
+                }, 1000);
+            }
+        }
+
+        function sendQuickQuestion(question) {
+            addUserMessage(question);
+
+            // Simular resposta do bot
+            setTimeout(() => {
+                const response = getBotResponse(question);
+                addBotMessage(response);
+            }, 1000);
+        }
+
+        function addUserMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <p>${message}</p>
+                    <small class="message-time">${getCurrentTime()}</small>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addBotMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <p>${message}</p>
+                    <small class="message-time">${getCurrentTime()}</small>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function getBotResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+
+            // Respostas baseadas em palavras-chave
+            if (message.includes('configurar') && message.includes('bot')) {
+                return `Para configurar o bot, acesse a página de <strong>Configurações</strong> e vá para a aba <strong>"Bot"</strong>. Lá você pode:
+                <br>• Configurar mensagens de boas-vindas
+                <br>• Definir horários de funcionamento
+                <br>• Personalizar respostas automáticas
+                <br>• Configurar integrações com WhatsApp`;
+            }
+
+            if (message.includes('usuário') || message.includes('usuario')) {
+                return `Para gerenciar usuários, acesse a página de <strong>Configurações</strong> e vá para a aba <strong>"Usuários"</strong>. Lá você pode:
+                <br>• Adicionar novos usuários
+                <br>• Editar permissões
+                <br>• Configurar perfis
+                <br>• Gerenciar acessos`;
+            }
+
+            if (message.includes('métrica') || message.includes('estatística')) {
+                return `Para visualizar métricas, acesse a página <strong>"Métricas"</strong> no menu lateral. Lá você encontra:
+                <br>• Número de conversas
+                <br>• Mensagens enviadas/recebidas
+                <br>• Horários de maior movimento
+                <br>• Relatórios de performance`;
+            }
+
+            if (message.includes('tema') || message.includes('cor')) {
+                return `Para alterar o tema, clique no botão de <strong>tema</strong> no canto superior direito da tela. Você pode escolher entre:
+                <br>• Tema claro
+                <br>• Tema escuro
+                <br>• Cores personalizadas`;
+            }
+
+            if (message.includes('ajuda') || message.includes('help')) {
+                return `Estou aqui para ajudar! Você pode:
+                <br>• Fazer perguntas sobre o sistema
+                <br>• Usar as perguntas rápidas abaixo
+                <br>• Acessar a página de <strong>Ajuda</strong> no menu
+                <br>• Verificar a documentação completa`;
+            }
+
+            if (message.includes('login') || message.includes('entrar')) {
+                return `Para fazer login no sistema:
+                <br>• Acesse a página de login
+                <br>• Use suas credenciais de administrador
+                <br>• Se esqueceu a senha, entre em contato com o suporte
+                <br>• Certifique-se de estar conectado à internet`;
+            }
+
+            if (message.includes('problema') || message.includes('erro')) {
+                return `Se você está enfrentando problemas:
+                <br>• Verifique sua conexão com a internet
+                <br>• Tente recarregar a página (F5)
+                <br>• Limpe o cache do navegador
+                <br>• Entre em contato com o suporte técnico`;
+            }
+
+            // Resposta padrão
+            return `Entendi sua pergunta sobre "${userMessage}". 
+            <br><br>Posso ajudá-lo com:
+            <br>• Configuração do bot
+            <br>• Gerenciamento de usuários
+            <br>• Visualização de métricas
+            <br>• Personalização do tema
+            <br>• Resolução de problemas
+            <br><br>Faça uma pergunta mais específica ou use as opções rápidas abaixo! 😊`;
+        }
+    </script>
+
+    <!-- Help Chat Widget -->
+    <div class="help-chat-widget" id="helpChatWidget">
+        <!-- Chat Toggle Button -->
+        <div class="chat-toggle-btn" id="chatToggleBtn" onclick="toggleHelpChat()">
+            <i class="fas fa-question-circle"></i>
+            <span class="chat-badge" id="chatBadge">1</span>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <div class="d-flex align-items-center">
+                    <div class="chat-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="ms-2">
+                        <h6 class="mb-0">Assistente Virtual</h6>
+                        <small class="text-muted">Online</small>
+                    </div>
+                </div>
+                <button class="btn-close" onclick="toggleHelpChat()"></button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        <p>Olá! 👋 Sou o assistente virtual do Itec Chatbot. Como posso ajudá-lo hoje?</p>
+                        <small class="message-time">Agora</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="quick-questions">
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('Como configurar o bot?')">
+                        Como configurar o bot?
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('Como adicionar usuários?')">
+                        Como adicionar usuários?
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('Como ver métricas?')">
+                        Como ver métricas?
+                    </button>
+                </div>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="chatInput" placeholder="Digite sua pergunta..."
+                        onkeypress="handleChatKeyPress(event)">
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban de Atendimento - Itec Chatbot</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <style>
+        /* Help Chat Widget Styles */
+        .help-chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .chat-toggle-btn {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chat-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .chat-toggle-btn i {
+            color: white;
+            font-size: 24px;
+        }
+
+        .chat-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 420px;
+            height: 600px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-window.show {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+
+        .chat-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .chat-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .bot-message .message-content {
+            background: white;
+            border: 1px solid #e9ecef;
+            color: #333;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .user-message .message-content {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-control {
+            flex: 1;
+            border: 1px solid #e9ecef;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+        }
+
+        .input-group .btn {
+            border-radius: 0 25px 25px 0;
+            padding: 12px 15px;
+        }
+
+        .quick-questions {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .quick-question-btn {
+            display: block;
+            width: 100%;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            color: #666;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-question-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .quick-question-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Dark theme adjustments */
+        body.dark-theme .chat-window {
+            background: #1a1a1a;
+            border: 1px solid #333;
+        }
+
+        body.dark-theme .chat-messages {
+            background: #2d2d2d;
+        }
+
+        body.dark-theme .bot-message .message-content {
+            background: #3a3a3a;
+            border-color: #555;
+            color: #fff;
+        }
+
+        body.dark-theme .chat-input-container {
+            background: #1a1a1a;
+            border-top-color: #333;
+        }
+
+        body.dark-theme .quick-question-btn {
+            background: #3a3a3a;
+            border-color: #555;
+            color: #fff;
+        }
+
+        body.dark-theme .quick-question-btn:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        body.dark-theme .input-group .form-control {
+            background: #3a3a3a;
+            border-color: #555;
+            color: #fff;
+        }
+
+        body.dark-theme .input-group .form-control:focus {
+            background: #3a3a3a;
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-window {
+                width: 350px;
+                height: 500px;
+            }
+
+            .help-chat-widget {
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --secondary-color: #059669;
+            --accent-color: #34d399;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --darker-bg: #1e293b;
+            --text-light: #ffffff;
+            --text-muted: #94a3b8;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .navbar {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(20px);
+        }
+
+        body.dark-theme .card {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .card-body {
+            background: transparent !important;
+        }
+
+        body.dark-theme .card-header {
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-brand i {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 16px 16px 0 0 !important;
+            padding: 1.5rem;
+        }
+
+        .card-header h5 {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-color);
+        }
+
+        body.dark-theme .stats-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.7));
+        }
+
+        .stats-card .card-body {
+            padding: 2rem;
+        }
+
+        .stats-card h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stats-card h5 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        body.dark-theme .form-control {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .form-control:focus {
+            background: var(--darker-bg);
+            border-color: var(--primary-color);
+        }
+
+        .form-select {
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        body.dark-theme .form-select {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .form-select:focus {
+            background: var(--darker-bg);
+            border-color: var(--primary-color);
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+        }
+
+        body.dark-theme .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-light);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-footer {
+            border-top: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 0 0 20px 20px;
+        }
+
+        .badge {
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+        }
+
+        .bg-primary {
+            background: var(--primary-color) !important;
+        }
+
+        .bg-success {
+            background: var(--success-color) !important;
+        }
+
+        .bg-warning {
+            background: var(--warning-color) !important;
+        }
+
+        .bg-info {
+            background: var(--accent-color) !important;
+        }
+
+        .bg-danger {
+            background: var(--danger-color) !important;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+            padding: 1rem 0.75rem;
+        }
+
+        .table td {
+            padding: 0.75rem;
+            vertical-align: middle;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.05);
+        }
+
+        body.dark-theme .table th {
+            background: #404040;
+            color: #e9ecef;
+        }
+
+        body.dark-theme .table td {
+            color: #ffffff !important;
+            background-color: transparent !important;
+        }
+
+        body.dark-theme .table tbody tr {
+            background-color: transparent !important;
+        }
+
+        body.dark-theme .table-hover tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        body.dark-theme .table td span {
+            color: inherit !important;
+        }
+
+        body.dark-theme .badge {
+            color: #fff !important;
+        }
+
+        body.dark-theme .badge.bg-warning {
+            color: #000 !important;
+        }
+
+        body.dark-theme .btn-sm {
+            color: #fff !important;
+        }
+
+        body.dark-theme .btn-primary {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            color: #fff !important;
+        }
+
+        body.dark-theme .btn-danger {
+            background-color: var(--danger-color) !important;
+            border-color: var(--danger-color) !important;
+            color: #fff !important;
+        }
+
+        /* Garantir que o texto seja sempre visível */
+        body.dark-theme .table td,
+        body.dark-theme .table td * {
+            color: #ffffff !important;
+        }
+
+        /* Exceção para badges de warning que devem ter texto preto */
+        body.dark-theme .badge.bg-warning,
+        body.dark-theme .badge.bg-warning * {
+            color: #000000 !important;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 90px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar:hover {
+            width: 280px;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            min-height: 70px;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: opacity 0.3s ease;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .sidebar:hover .sidebar-brand {
+            justify-content: flex-start;
+        }
+
+        .sidebar-brand span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-brand span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-brand i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            min-width: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 1rem 0;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* IE e Edge */
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            display: none; /* Chrome, Safari e Opera */
+        }
+
+        .sidebar-menu .nav-item {
+            margin: 0.25rem 0;
+        }
+
+        .sidebar-menu .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 8px;
+            margin: 0.25rem 0.5rem;
+            position: relative;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link {
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            margin: 0.25rem 1rem;
+            justify-content: flex-start;
+        }
+
+        .sidebar-menu .nav-link span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-menu .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link:hover {
+            transform: translateX(5px);
+        }
+
+        .sidebar-menu .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-menu .nav-link i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+            min-width: 24px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-footer {
+            padding: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0.5rem;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .user-profile {
+            gap: 0.75rem;
+            justify-content: space-between;
+        }
+
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar:hover .user-profile:hover {
+            transform: translateX(2px);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .user-info {
+            opacity: 1;
+            width: auto;
+        }
+
+        .user-name {
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .user-menu {
+            position: absolute;
+            bottom: 100%;
+            left: 0.5rem;
+            right: 0.5rem;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: none;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar:hover .user-menu {
+            left: 1rem;
+            right: 1rem;
+        }
+
+        .user-menu.show {
+            display: block;
+        }
+
+        .user-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .user-menu a span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .user-menu a span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .user-menu a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .user-menu a i {
+            width: 20px;
+            text-align: center;
+            min-width: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 90px;
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        body.dark-theme .top-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        body.dark-theme .page-title {
+            color: var(--text-light);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Dark theme adjustments */
+        body.dark-theme .sidebar {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        body.dark-theme .sidebar-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-theme .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 280px;
+                transform: translateX(-100%);
+            }
+
+            .sidebar:hover {
+                width: 280px;
+            }
+
+            .sidebar .sidebar-brand span,
+            .sidebar .sidebar-menu .nav-link span,
+            .sidebar .user-info,
+            .sidebar .user-menu a span {
+                opacity: 1 !important;
+                width: auto !important;
+            }
+
+            .sidebar .sidebar-menu .nav-link {
+                justify-content: flex-start !important;
+                margin: 0.25rem 1rem !important;
+            }
+
+            .sidebar .user-profile {
+                justify-content: space-between !important;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .top-bar {
+                padding: 1rem;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Kanban Styles */
+        .kanban-board {
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            min-height: 600px;
+        }
+
+        .kanban-column {
+            flex: 1;
+            min-width: 280px;
+            max-width: 320px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme .kanban-column {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .kanban-column:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .kanban-column-header {
+            padding: 1rem 1.5rem;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .kanban-column-header h5 {
+            margin: 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .kanban-column-body {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            min-height: 400px;
+            max-height: calc(100vh - 350px);
+        }
+
+        .kanban-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: move;
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            position: relative;
+        }
+
+        body.dark-theme .kanban-card {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+        }
+
+        .kanban-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .kanban-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        .kanban-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .kanban-card-id {
+            font-size: 0.75rem;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        body.dark-theme .kanban-card-id {
+            color: var(--text-muted);
+        }
+
+        .kanban-card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .kanban-card-actions button {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .kanban-card-actions button:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-theme .kanban-card-actions button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .kanban-card-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        body.dark-theme .kanban-card-title {
+            color: var(--text-light);
+        }
+
+        .kanban-card-description {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        body.dark-theme .kanban-card-description {
+            color: var(--text-muted);
+        }
+
+        .kanban-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #6c757d;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        body.dark-theme .kanban-card-footer {
+            border-top-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+
+        .kanban-card-client {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .kanban-card-client i {
+            color: var(--primary-color);
+        }
+
+        .kanban-card-date {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .kanban-card-priority {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .priority-alta {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        body.dark-theme .priority-alta {
+            background: rgba(220, 38, 38, 0.2);
+            color: #fca5a5;
+        }
+
+        .priority-media {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        body.dark-theme .priority-media {
+            background: rgba(217, 119, 6, 0.2);
+            color: #fcd34d;
+        }
+
+        .priority-baixa {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        body.dark-theme .priority-baixa {
+            background: rgba(5, 150, 105, 0.2);
+            color: #6ee7b7;
+        }
+
+        /* Drag and Drop */
+        .kanban-column-body.drag-over {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px dashed var(--primary-color);
+            border-radius: 8px;
+        }
+
+        body.dark-theme .kanban-column-body.drag-over {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kanban-column {
+                min-width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kanban-board {
+                flex-direction: column;
+            }
+
+            .kanban-column {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="fas fa-robot"></i>
+                <span>Itec Chatbot</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="atendimento.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Atendimento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="contatos.html">
+                        <i class="fas fa-address-book"></i>
+                        <span>Contatos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mensagens_rapidas.html">
+                        <i class="fas fa-bolt"></i>
+                        <span>Mensagens Rápidas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="usuarios.html">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Usuários do Sistema</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracao.html">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="kanban.html">
+                        <i class="fas fa-tasks"></i>
+                        <span>Kanban</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="ajuda.html">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Ajuda</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile" onclick="openProfileTab()" style="cursor: pointer;">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="userDisplay">Admin</div>
+                    <div class="user-role">Administrador</div>
+                </div>
+            </div>
+
+            <div class="user-menu" id="userMenu">
+                <a href="#" onclick="openProfileTab()">
+                    <i class="fas fa-user-edit"></i>
+                    <span>Meu Perfil</span>
+                </a>
+                <a href="#" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <h1 class="page-title" id="pageTitle">
+                    <i class="fas fa-tasks"></i> Kanban de Atendimento
+                </h1>
+            </div>
+            <div class="top-bar-right">
+                <button class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()" title="Alternar Tema">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+                <button class="btn btn-primary" onclick="openNewTicketModal()">
+                    <i class="fas fa-plus"></i> Novo Atendimento
+                </button>
+                <button class="btn btn-success" onclick="exportToPDF()">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4">
+            <!-- Estatísticas -->
+            <div class="row mb-4 fade-in">
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card text-white bg-primary">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-ticket-alt"></i> Total de Atendimentos
+                            </h5>
+                            <h2 id="totalTickets">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card text-white bg-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-clock"></i> Pendentes
+                            </h5>
+                            <h2 id="pendingTickets">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card text-white bg-info">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-spinner"></i> Em Andamento
+                            </h5>
+                            <h2 id="inProgressTickets">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stats-card text-white bg-success">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-check-circle"></i> Resolvidos
+                            </h5>
+                            <h2 id="resolvedTickets">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kanban Board -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="kanban-board" id="kanbanBoard">
+                        <!-- Coluna: Pendente -->
+                        <div class="kanban-column" data-status="pendente">
+                            <div class="kanban-column-header bg-warning">
+                                <h5><i class="fas fa-clock"></i> Pendente</h5>
+                                <span class="badge bg-light text-dark" id="count-pendente">0</span>
+                            </div>
+                            <div class="kanban-column-body" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                <!-- Cards serão inseridos aqui -->
+                            </div>
+                        </div>
+
+                        <!-- Coluna: Em Andamento -->
+                        <div class="kanban-column" data-status="em-andamento">
+                            <div class="kanban-column-header bg-info">
+                                <h5><i class="fas fa-spinner"></i> Em Andamento</h5>
+                                <span class="badge bg-light text-dark" id="count-em-andamento">0</span>
+                            </div>
+                            <div class="kanban-column-body" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                <!-- Cards serão inseridos aqui -->
+                            </div>
+                        </div>
+
+                        <!-- Coluna: Em Análise -->
+                        <div class="kanban-column" data-status="em-analise">
+                            <div class="kanban-column-header bg-secondary">
+                                <h5><i class="fas fa-search"></i> Em Análise</h5>
+                                <span class="badge bg-light text-dark" id="count-em-analise">0</span>
+                            </div>
+                            <div class="kanban-column-body" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                <!-- Cards serão inseridos aqui -->
+                            </div>
+                        </div>
+
+                        <!-- Coluna: Resolvido -->
+                        <div class="kanban-column" data-status="resolvido">
+                            <div class="kanban-column-header bg-success">
+                                <h5><i class="fas fa-check-circle"></i> Resolvido</h5>
+                                <span class="badge bg-light text-dark" id="count-resolvido">0</span>
+                            </div>
+                            <div class="kanban-column-body" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                <!-- Cards serão inseridos aqui -->
+                            </div>
+                        </div>
+
+                        <!-- Coluna: Cancelado -->
+                        <div class="kanban-column" data-status="cancelado">
+                            <div class="kanban-column-header bg-danger">
+                                <h5><i class="fas fa-times-circle"></i> Cancelado</h5>
+                                <span class="badge bg-light text-dark" id="count-cancelado">0</span>
+                            </div>
+                            <div class="kanban-column-body" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                <!-- Cards serão inseridos aqui -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Atendimento -->
+    <div class="modal fade" id="newTicketModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus"></i> Novo Atendimento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newTicketForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Cliente:</label>
+                                <input type="text" class="form-control" id="ticketClientName" required
+                                    placeholder="Nome do cliente">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Telefone:</label>
+                                <input type="text" class="form-control" id="ticketClientPhone"
+                                    placeholder="(00) 00000-0000">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Título:</label>
+                            <input type="text" class="form-control" id="ticketTitle" required
+                                placeholder="Resumo do atendimento">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descrição:</label>
+                            <textarea class="form-control" id="ticketDescription" rows="4" required
+                                placeholder="Detalhes do atendimento"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Prioridade:</label>
+                                <select class="form-select" id="ticketPriority">
+                                    <option value="baixa">Baixa</option>
+                                    <option value="media" selected>Média</option>
+                                    <option value="alta">Alta</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Status:</label>
+                                <select class="form-select" id="ticketStatus">
+                                    <option value="pendente" selected>Pendente</option>
+                                    <option value="em-andamento">Em Andamento</option>
+                                    <option value="em-analise">Em Análise</option>
+                                    <option value="resolvido">Resolvido</option>
+                                    <option value="cancelado">Cancelado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTicket()">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Atendimento -->
+    <div class="modal fade" id="editTicketModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-edit"></i> Editar Atendimento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editTicketForm">
+                        <input type="hidden" id="editTicketId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Cliente:</label>
+                                <input type="text" class="form-control" id="editTicketClientName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Telefone:</label>
+                                <input type="text" class="form-control" id="editTicketClientPhone">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Título:</label>
+                            <input type="text" class="form-control" id="editTicketTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descrição:</label>
+                            <textarea class="form-control" id="editTicketDescription" rows="4" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Prioridade:</label>
+                                <select class="form-select" id="editTicketPriority">
+                                    <option value="baixa">Baixa</option>
+                                    <option value="media">Média</option>
+                                    <option value="alta">Alta</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Status:</label>
+                                <select class="form-select" id="editTicketStatus">
+                                    <option value="pendente">Pendente</option>
+                                    <option value="em-andamento">Em Andamento</option>
+                                    <option value="em-analise">Em Análise</option>
+                                    <option value="resolvido">Resolvido</option>
+                                    <option value="cancelado">Cancelado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="updateTicket()">Atualizar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Chat Widget -->
+    <div class="help-chat-widget">
+        <button class="chat-toggle-btn" onclick="toggleHelpChat()">
+            <i class="fas fa-question-circle"></i>
+            <span class="chat-badge" id="chatBadge">1</span>
+        </button>
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <div class="d-flex align-items-center">
+                    <div class="chat-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="chat-title">Assistente Virtual</div>
+                </div>
+                <button class="chat-close" onclick="toggleHelpChat()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        <p>Olá! Como posso ajudá-lo com o kanban de atendimento?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="chatInput" placeholder="Digite sua pergunta..."
+                        onkeypress="handleChatKeyPress(event)">
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="quick-questions">
+                <button class="quick-question-btn" onclick="sendQuickQuestion('Como criar um novo atendimento?')">
+                    Como criar um novo atendimento?
+                </button>
+                <button class="quick-question-btn" onclick="sendQuickQuestion('Como exportar relatórios?')">
+                    Como exportar relatórios?
+                </button>
+                <button class="quick-question-btn" onclick="sendQuickQuestion('Como mover atendimentos?')">
+                    Como mover atendimentos?
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="agenda-kanban.js"></script>
+    <script>
+        // Funções auxiliares adicionais
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const themeIcon = document.getElementById('themeIcon');
+            const isDark = document.body.classList.contains('dark-theme');
+            if (themeIcon) {
+                themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            }
+            localStorage.setItem('darkTheme', isDark);
+        }
+
+        function openProfileTab() {
+            window.location.href = '/configuracao#users';
+        }
+
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Help Chat Functions
+        let chatOpen = false;
+
+        function toggleHelpChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            const chatBadge = document.getElementById('chatBadge');
+
+            chatOpen = !chatOpen;
+
+            if (chatOpen) {
+                chatWindow.classList.add('show');
+                if (chatBadge) chatBadge.style.display = 'none';
+            } else {
+                chatWindow.classList.remove('show');
+            }
+        }
+
+        function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+
+            if (message) {
+                addUserMessage(message);
+                chatInput.value = '';
+
+                setTimeout(() => {
+                    const response = getBotResponse(message);
+                    addBotMessage(response);
+                }, 1000);
+            }
+        }
+
+        function sendQuickQuestion(question) {
+            addUserMessage(question);
+
+            setTimeout(() => {
+                const response = getBotResponse(question);
+                addBotMessage(response);
+            }, 1000);
+        }
+
+        function addUserMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `<div class="message-content"><p>${message}</p></div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addBotMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            messageDiv.innerHTML = `<div class="message-content"><p>${message}</p></div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(message) {
+            const responses = {
+                'como criar um novo atendimento': 'Para criar um novo atendimento, clique no botão "Novo Atendimento" no canto superior direito, preencha os dados do cliente, título, descrição e prioridade, depois clique em "Salvar".',
+                'como exportar relatórios': 'Para exportar relatórios em PDF, clique no botão "Exportar PDF" no canto superior direito. O relatório incluirá todos os atendimentos e estatísticas.',
+                'como mover atendimentos': 'Para mover um atendimento entre colunas, arraste o card do atendimento para a coluna desejada. Você pode mover entre Pendente, Em Andamento, Em Análise, Resolvido e Cancelado.',
+                'atendimento': 'O kanban de atendimento permite criar, editar e visualizar todos os atendimentos. Você pode arrastar os cards entre as colunas para atualizar o status.',
+                'kanban': 'O kanban é uma ferramenta visual para gerenciar atendimentos. Cada coluna representa um status diferente e você pode arrastar os cards entre elas.',
+                'prioridade': 'Os atendimentos podem ter três níveis de prioridade: Baixa (verde), Média (amarelo) e Alta (vermelho).'
+            };
+
+            const lowerMessage = message.toLowerCase();
+            for (const [key, response] of Object.entries(responses)) {
+                if (lowerMessage.includes(key)) {
+                    return response;
+                }
+            }
+
+            return 'Desculpe, não entendi sua pergunta. Tente perguntar sobre como criar atendimentos, exportar relatórios ou usar o kanban.';
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+
+</html>
