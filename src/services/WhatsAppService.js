@@ -796,19 +796,21 @@ class WhatsAppService {
         try {
             const isAudio = text.startsWith('[AudioUrl:') && text.endsWith(']');
 
-            // Simular digitação/gravação antes de enviar para humanizar a conversa
-            try {
-                if (isAudio) {
-                    await this.sock.sendPresenceUpdate('recording', to);
-                } else {
-                    await this.sock.sendPresenceUpdate('composing', to);
+            // Simular digitação/gravação antes de enviar para humanizar a conversa (apenas para o robô)
+            if (senderName === 'Robô IA') {
+                try {
+                    if (isAudio) {
+                        await this.sock.sendPresenceUpdate('recording', to);
+                    } else {
+                        await this.sock.sendPresenceUpdate('composing', to);
+                    }
+                    // Delay proporcional ao tamanho da mensagem (mínimo 1s, máximo 3.5s)
+                    const delayMs = isAudio ? 3000 : Math.min(Math.max(text.length * 35, 1200), 3500);
+                    await new Promise(resolve => setTimeout(resolve, delayMs));
+                    await this.sock.sendPresenceUpdate('paused', to);
+                } catch (presErr) {
+                    // Silenciar erros de presença se o canal de status estiver indisponível
                 }
-                // Delay proporcional ao tamanho da mensagem (mínimo 1s, máximo 3.5s)
-                const delayMs = isAudio ? 3000 : Math.min(Math.max(text.length * 35, 1200), 3500);
-                await new Promise(resolve => setTimeout(resolve, delayMs));
-                await this.sock.sendPresenceUpdate('paused', to);
-            } catch (presErr) {
-                // Silenciar erros de presença se o canal de status estiver indisponível
             }
 
             let options = {};

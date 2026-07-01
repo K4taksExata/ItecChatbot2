@@ -80,8 +80,9 @@ class ChatController {
             }
 
             const currentAttendantId = req.user.id;
+            const currentAttendantName = req.user.name || 'Atendente';
 
-            const chat = await ChatService.transferChat(botId, contactJid, targetAttendantId, currentAttendantId);
+            const chat = await ChatService.transferChat(botId, contactJid, targetAttendantId, currentAttendantId, currentAttendantName);
             if (!chat) return res.status(404).json({ error: 'Chat não encontrado ou não atualizado' });
 
             res.json({ success: true, chat });
