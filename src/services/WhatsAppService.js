@@ -515,7 +515,48 @@ class WhatsAppService {
             try {
                 profilePicUrl = await this.sock.profilePictureUrl(sender, 'image').catch(() => null);
             } catch (err) { }
+
+            // Verificar status anterior do chat para saber se envia mensagem de boas-vindas
+            const { getDatabase } = require('./DatabaseService');
+            const db = getDatabase();
+            let isNewSession = false;
+            if (db) {
+                const ContactService = require('./ContactService');
+                let canonicalJid = sender;
+                let alternateJid = null;
+                if (sender.endsWith('@lid')) {
+                    const resolved = await ContactService.getJidByLid(sender);
+                    if (resolved) {
+                        canonicalJid = resolved;
+                        alternateJid = sender;
+                    }
+                } else if (sender.endsWith('@s.whatsapp.net')) {
+                    const resolvedLid = await ContactService.getLidByJid(sender);
+                    if (resolvedLid) {
+                        alternateJid = resolvedLid;
+                    }
+                }
+                const jidList = [canonicalJid];
+                if (alternateJid) jidList.push(alternateJid);
+
+                const res = await db.query(
+                    'SELECT status FROM chats WHERE "botId" = $1 AND "contactJid" = ANY($2)',
+                    [this.botId, jidList]
+                );
+                if (res.rows.length === 0 || res.rows[0].status === 'finished') {
+                    isNewSession = true;
+                }
+            }
+
             await ChatService.createOrUpdateChat(this.botId, sender, senderName, 'waiting', profilePicUrl);
+
+            if (isNewSession) {
+                try {
+                    await this.sendMessage(sender, "Bem-vindo ao suporte da Itec, como posso ajudar?", null, "Robô IA");
+                } catch (sendErr) {
+                    this.emitLog(`Erro ao enviar mensagem de boas-vindas: ${sendErr.message}`, 'error');
+                }
+            }
 
             // Verificar se o chat está capturado por um atendente humano
             const chatStatus = await ChatService.getChatStatus(this.botId, sender);

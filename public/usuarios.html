@@ -209,11 +209,24 @@
             margin: 0.5rem;
             justify-content: center;
             white-space: nowrap;
+            position: relative;
         }
 
         .sidebar:hover .user-profile {
             gap: 0.75rem;
-            justify-content: space-between;
+            justify-content: flex-start;
+            padding-right: 2.2rem;
+        }
+
+        .user-profile .fa-chevron-down {
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .user-profile .fa-chevron-down {
+            opacity: 1;
         }
 
         .user-profile:hover {
@@ -467,6 +480,11 @@
         .table tbody tr {
             transition: all 0.3s ease;
             border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark-theme .table {
+            --bs-table-bg: transparent !important;
+            --bs-table-color: var(--text-light) !important;
         }
 
         body.dark-theme .table tbody tr {
@@ -930,22 +948,20 @@
         </div>
         <div class="sidebar-footer">
             <div class="user-profile" onclick="toggleUserMenu()">
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <div class="user-avatar">
-                        <i class="fas fa-user"></i>
-                    </div>
-                    <div class="user-info">
-                        <div class="user-name" id="sidebarUserName">Carregando...</div>
-                        <div class="user-role" id="sidebarUserRole">-</div>
-                    </div>
+                <div class="user-avatar" id="sidebarAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-role" id="sidebarUserRole">-</div>
                 </div>
                 <i class="fas fa-chevron-down"></i>
             </div>
             <div class="user-menu" id="userMenu">
-                <a href="#" onclick="loadUserInfo(); return false;">
-                    <i class="fas fa-user"></i> Meu Perfil
+                <a href="#" onclick="window.location.href='/configuracao.html#profile'; return false;">
+                    <i class="fas fa-user-edit"></i> Meu Perfil
                 </a>
-                <a href="#" onclick="toggleTheme(); return false;">
+                <a href="#" onclick="toggleTheme(); return false;" id="themeToggleLink">
                     <i class="fas fa-moon"></i> Tema Escuro
                 </a>
                 <a href="#" onclick="logout(); return false;">

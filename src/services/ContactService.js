@@ -140,11 +140,7 @@ class ContactService {
                 const name = chat.contactName || `Contato ${phoneNumber}`;
                 
                 let profilePicUrl = chat.profilePicUrl || null;
-                if (!profilePicUrl && sock) {
-                    try {
-                        profilePicUrl = await sock.profilePictureUrl(jid, 'image').catch(() => null);
-                    } catch (e) {}
-                }
+                // Removida a busca massiva de fotos de perfil para evitar timeout/ban
                 
                 const contact = await this.createOrUpdateContact(botId, name, phoneNumber, jid, profilePicUrl);
                 if (contact) importedCount++;

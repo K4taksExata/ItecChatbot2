@@ -350,18 +350,18 @@ async function importBot(input) {
     const file = input.files[0];
     const reader = new FileReader();
 
-    reader.onload = async function(e) {
+    reader.onload = async function (e) {
         try {
             const botData = JSON.parse(e.target.result);
             temporaryImportData = botData;
-            
+
             const importModalEl = document.getElementById('importBotModal');
             const importNameInput = document.getElementById('importBotName');
             const importPreview = document.getElementById('importBotPreview');
-            
+
             // Pré-preencher nome (se existir no JSON)
             importNameInput.value = botData.name || '';
-            
+
             // Mostrar preview básico do JSON para conferência
             const previewText = {
                 model: botData.model || 'N/A',
@@ -370,11 +370,11 @@ async function importBot(input) {
                 files_count: botData.uploadedFiles ? botData.uploadedFiles.length : 0
             };
             importPreview.innerHTML = `<pre>${JSON.stringify(previewText, null, 2)}</pre>`;
-            
+
             // Abrir modal de confirmação
             const importModal = bootstrap.Modal.getOrCreateInstance(importModalEl);
             importModal.show();
-            
+
         } catch (error) {
             console.error('Erro ao processar arquivo:', error);
             showAlert('Formato de arquivo JSON inválido', 'danger');
@@ -393,20 +393,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (confirmBtn) {
         confirmBtn.onclick = async () => {
             if (!temporaryImportData) return;
-            
+
             const newName = document.getElementById('importBotName').value.trim();
             if (!newName) {
                 showAlert('Por favor, informe um nome para o bot.', 'warning');
                 return;
             }
-            
+
             // Sobrescrever nome no objeto
             temporaryImportData.name = newName;
-            
+
             // Desabilitar o botão durante processamento
             confirmBtn.disabled = true;
             confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
-            
+
             try {
                 // Mostrar indicador no dashboard também
                 showAlert('Importando bot...', 'info');
@@ -420,11 +420,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (response.ok) {
                     const newBot = await response.json();
                     showAlert(`Bot "${newBot.name}" importado com sucesso!`, 'success');
-                    
+
                     // Fechar modal
                     const importModal = bootstrap.Modal.getInstance(document.getElementById('importBotModal'));
                     if (importModal) importModal.hide();
-                    
+
                     loadBots(); // Recarregar lista
                 } else {
                     const error = await response.json();
@@ -448,10 +448,10 @@ async function exportBot(botId) {
         const response = await fetch(`/api/bots/${botId}`, {
             headers: buildAuthHeaders()
         });
-        
+
         if (response.ok) {
             const bot = await response.json();
-            
+
             // Limpar campos sensíveis e de estado antes de exportar
             const exportData = { ...bot };
             delete exportData.id;
@@ -460,18 +460,18 @@ async function exportBot(botId) {
             delete exportData.botNumber;
             delete exportData.openaiAssistantId;
             delete exportData.openaiVectorStoreId;
-            
+
             // Se for exportação para "outras pessoas", talvez devesse omitir a API Key também
             // Mas por enquanto vamos deixar como um backup fiel
-            
+
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
             const downloadAnchorNode = document.createElement('a');
-            downloadAnchorNode.setAttribute("href",     dataStr);
+            downloadAnchorNode.setAttribute("href", dataStr);
             downloadAnchorNode.setAttribute("download", `bot_${bot.name.replace(/\s+/g, '_')}.json`);
             document.body.appendChild(downloadAnchorNode);
             downloadAnchorNode.click();
             downloadAnchorNode.remove();
-            
+
             showAlert('Configuração do bot exportada com sucesso!', 'success');
         } else {
             showAlert('Erro ao obter dados do bot para exportação', 'danger');
@@ -1437,11 +1437,11 @@ async function removeFile(fileId) {
     if (!bot || !bot.uploadedFiles) return;
 
     console.log(`🗑️ Tentando remover arquivo ID: ${fileId} do bot: ${bot.name}`);
-    
+
     // Comparação frouxa (==) para ignorar tipos string vs number
     const originalCount = bot.uploadedFiles.length;
     bot.uploadedFiles = bot.uploadedFiles.filter(file => file.id != fileId);
-    
+
     if (bot.uploadedFiles.length === originalCount) {
         console.warn('⚠️ Falha ao remover da lista: ID não compatível ou não encontrado');
     }
@@ -2069,6 +2069,10 @@ function loadTheme() {
         if (themeIcon) {
             themeIcon.className = 'fas fa-sun';
         }
+        const themeToggleLink = document.getElementById('themeToggleLink');
+        if (themeToggleLink) {
+            themeToggleLink.innerHTML = '<i class="fas fa-sun"></i> Tema Claro';
+        }
     }
 }
 
@@ -2081,6 +2085,11 @@ function toggleTheme() {
     const themeIcon = document.getElementById('themeIcon');
     if (themeIcon) {
         themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    }
+
+    const themeToggleLink = document.getElementById('themeToggleLink');
+    if (themeToggleLink) {
+        themeToggleLink.innerHTML = isDark ? '<i class="fas fa-sun"></i> Tema Claro' : '<i class="fas fa-moon"></i> Tema Escuro';
     }
 
     showAlert(`Tema ${isDark ? 'escuro' : 'claro'} ativado!`, 'success');
@@ -2118,19 +2127,46 @@ function copyBotNumberToAdmin() {
 }
 
 function loadUserInfo() {
-    const username = localStorage.getItem('username') || 'Admin';
+    const username = localStorage.getItem('userName') || localStorage.getItem('username') || 'Admin';
+    const userRole = localStorage.getItem('userRole') || 'admin';
+    
     const userDisplay = document.getElementById('userDisplay');
     if (userDisplay) {
         userDisplay.textContent = username;
     }
+    
+    const sidebarUserName = document.getElementById('sidebarUserName');
+    if (sidebarUserName) {
+        sidebarUserName.textContent = username;
+    }
+    
+    const sidebarUserRole = document.getElementById('sidebarUserRole');
+    if (sidebarUserRole) {
+        sidebarUserRole.textContent = userRole === 'admin' ? 'Administrador' : 'Operador';
+    }
 }
+
+function toggleUserMenu() {
+    const userMenu = document.getElementById('userMenu');
+    if (userMenu) {
+        userMenu.classList.toggle('show');
+    }
+}
+
+document.addEventListener('click', function (e) {
+    const userProfile = document.querySelector('.user-profile');
+    const userMenu = document.getElementById('userMenu');
+    if (userProfile && userMenu) {
+        if (!userProfile.contains(e.target) && !userMenu.contains(e.target)) {
+            userMenu.classList.remove('show');
+        }
+    }
+});
 
 // Logout
 function logout() {
     if (confirm('Tem certeza que deseja sair?')) {
-        localStorage.removeItem('isLoggedIn');
-        localStorage.removeItem('username');
-        localStorage.removeItem('rememberMe');
+        localStorage.clear();
         showAlert('Logout realizado com sucesso!', 'success');
 
         setTimeout(() => {

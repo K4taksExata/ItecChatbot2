@@ -49,7 +49,7 @@
             top: 0;
             left: 0;
             height: 100vh;
-            width: 80px;
+            width: 90px;
             background: rgba(15, 23, 42, 0.95);
             backdrop-filter: blur(20px);
             border-right: 1px solid rgba(255, 255, 255, 0.1);
@@ -195,6 +195,7 @@
             padding: 0.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             margin-top: auto;
+            position: relative;
         }
 
         .user-profile {
@@ -209,11 +210,24 @@
             margin: 0.5rem;
             justify-content: center;
             white-space: nowrap;
+            position: relative;
         }
 
         .sidebar:hover .user-profile {
             gap: 0.75rem;
-            justify-content: space-between;
+            justify-content: flex-start;
+            padding-right: 2.2rem;
+        }
+
+        .user-profile .fa-chevron-down {
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .user-profile .fa-chevron-down {
+            opacity: 1;
         }
 
         .user-profile:hover {
@@ -273,6 +287,7 @@
             margin-bottom: 0.5rem;
             display: none;
             backdrop-filter: blur(20px);
+            z-index: 1001;
             transition: all 0.3s ease;
         }
 
@@ -1483,9 +1498,11 @@
             border-radius: 8px;
             transition: background-color 0.2s ease;
         }
+
         .chat-header-info:hover {
             background-color: rgba(0, 0, 0, 0.05);
         }
+
         body.dark-theme .chat-header-info:hover {
             background-color: rgba(255, 255, 255, 0.05);
         }
@@ -1493,12 +1510,14 @@
         .sidebar-media-list::-webkit-scrollbar {
             width: 4px;
         }
+
         .sidebar-media-list::-webkit-scrollbar-thumb {
-            background: rgba(0,0,0,0.2);
+            background: rgba(0, 0, 0, 0.2);
             border-radius: 4px;
         }
+
         body.dark-theme .sidebar-media-list::-webkit-scrollbar-thumb {
-            background: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.2);
         }
 
         /* ==========================================================================
@@ -1609,7 +1628,7 @@
             border: 2px solid var(--border-color);
             padding: 0.65rem 1.4rem;
             font-size: 0.95rem;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.01);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.01);
             transition: all 0.25s ease;
         }
 
@@ -1627,7 +1646,7 @@
         .btn-outline-secondary {
             transition: all 0.2s ease;
         }
-        
+
         .btn-outline-secondary:hover {
             transform: scale(1.05);
             background-color: var(--primary-color);
@@ -1658,7 +1677,7 @@
             background: rgba(255, 255, 255, 0.8) !important;
             backdrop-filter: blur(20px);
             border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
         }
 
         body.dark-theme .top-bar {
@@ -1764,7 +1783,7 @@
             border-radius: 12px !important;
             background: #ffffff !important;
             border: 1px solid #f1f5f9 !important;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.01);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
             padding: 0.85rem 1rem !important;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
@@ -1913,6 +1932,7 @@
                 opacity: 0;
                 transform: translateY(12px) scale(0.97);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
@@ -1925,16 +1945,24 @@
         }
 
         @keyframes blinkingEffect {
-            0% { opacity: 0.4; }
-            50% { opacity: 1; }
-            100% { opacity: 0.4; }
+            0% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.4;
+            }
         }
     </style>
 </head>
 
 <body>
     <!-- Sidebar -->
-    <nav class="sidebar" id="sidebar">
+    <div class="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
                 <i class="fas fa-robot"></i>
@@ -1996,23 +2024,29 @@
         </div>
 
         <div class="sidebar-footer">
-            <div class="user-profile" onclick="openProfileTab()" style="cursor: pointer;">
-                <div class="user-avatar">
+            <div class="user-profile" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="sidebarAvatar">
                     <i class="fas fa-user"></i>
                 </div>
                 <div class="user-info">
-                    <div class="user-name" id="userDisplay">Admin</div>
-                    <div class="user-role">Administrador</div>
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-role" id="sidebarUserRole">-</div>
                 </div>
+                <i class="fas fa-chevron-down"></i>
             </div>
             <div class="user-menu" id="userMenu">
-                <a href="#" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Sair</span>
+                <a href="#" onclick="openProfileTab(); return false;">
+                    <i class="fas fa-user-edit"></i> Meu Perfil
+                </a>
+                <a href="#" onclick="toggleTheme(); return false;">
+                    <i class="fas fa-moon"></i> Tema Escuro
+                </a>
+                <a href="#" onclick="logout(); return false;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
                 </a>
             </div>
         </div>
-    </nav>
+    </div>
 
     <!-- Conteúdo Principal -->
     <div class="main-content">
@@ -2023,8 +2057,7 @@
             </div>
             <div class="top-bar-right d-flex align-items-center gap-3">
                 <div style="width: 220px;">
-                    <select class="form-select" id="botSelect" onchange="changeBot()"
-                        style="border-radius: 12px; border: 2px solid var(--border-color);">
+                    <select id="botSelect" class="form-select" onchange="changeBot()" style="border-radius: 12px;">
                         <option value="">Selecione um Bot...</option>
                     </select>
                 </div>
@@ -2073,7 +2106,8 @@
                     <!-- Janela de Chat Ativa -->
                     <div class="d-none h-100 flex-column" id="chatActiveArea">
                         <div class="chat-window-header">
-                            <div class="chat-header-info" onclick="toggleSidebar()" style="cursor: pointer;" title="Clique para ver informações e arquivos do contato">
+                            <div class="chat-header-info" onclick="toggleSidebar()" style="cursor: pointer;"
+                                title="Clique para ver informações e arquivos do contato">
                                 <div class="chat-item-avatar" id="activeChatAvatar">C</div>
                                 <div>
                                     <h6 class="mb-0 fw-bold" id="activeChatName">Cliente</h6>
@@ -2130,10 +2164,12 @@
                                     <button onclick="toggleChatPopover('stickerPopover')" title="Enviar Figurinha">
                                         <i class="far fa-sticky-note"></i>
                                     </button>
-                                    <button onclick="document.getElementById('attachmentInput').click()" title="Enviar Anexo" id="attachmentBtn" disabled>
+                                    <button onclick="document.getElementById('attachmentInput').click()"
+                                        title="Enviar Anexo" id="attachmentBtn" disabled>
                                         <i class="fas fa-paperclip"></i>
                                     </button>
-                                    <input type="file" id="attachmentInput" style="display: none;" onchange="handleAttachment(event)">
+                                    <input type="file" id="attachmentInput" style="display: none;"
+                                        onchange="handleAttachment(event)">
 
                                     <!-- Popover de Emojis -->
                                     <div class="popover-container" id="emojiPopover">
@@ -2147,7 +2183,8 @@
                                 </div>
 
                                 <input type="text" class="chat-message-input" id="chatInput"
-                                    placeholder="Digite uma mensagem... (use / para atalhos)" onkeydown="handleKeyDown(event)" disabled>
+                                    placeholder="Digite uma mensagem... (use / para atalhos)"
+                                    onkeydown="handleKeyDown(event)" disabled>
                                 <button class="chat-audio-btn btn btn-link text-muted ms-1 p-0 me-2" id="audioRecordBtn"
                                     onclick="toggleAudioRecord()" title="Gravar Áudio" disabled
                                     style="font-size: 1.25rem; text-decoration: none;">
@@ -2172,13 +2209,15 @@
 
                     <div class="info-panel-avatar" id="infoAvatar">C</div>
                     <div class="info-panel-name" id="infoName">Cliente</div>
-                    <div class="info-panel-phone" id="infoPhone" onclick="copyPhoneToClipboard()" title="Clique para copiar número">
+                    <div class="info-panel-phone" id="infoPhone" onclick="copyPhoneToClipboard()"
+                        title="Clique para copiar número">
                         <i class="fab fa-whatsapp text-success"></i> <span>123456789</span>
                     </div>
 
                     <div class="info-panel-details">
                         <div class="info-detail-item">
-                            <span class="info-detail-label"><i class="fas fa-info-circle text-primary"></i> Status</span>
+                            <span class="info-detail-label"><i class="fas fa-info-circle text-primary"></i>
+                                Status</span>
                             <span class="info-detail-value text-primary" id="infoStatus">Aguardando</span>
                         </div>
                         <div class="info-detail-item">
@@ -2192,8 +2231,10 @@
                     </div>
 
                     <!-- Seção de Mídias e Arquivos -->
-                    <div class="w-100" style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: -0.25rem;">
-                        <h6 class="fw-bold mb-2 text-muted" style="font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
+                    <div class="w-100"
+                        style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: -0.25rem;">
+                        <h6 class="fw-bold mb-2 text-muted"
+                            style="font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
                             <i class="fas fa-folder-open text-primary"></i> Mídias e Arquivos
                         </h6>
                         <div id="sidebarMediaSection">
@@ -2249,23 +2290,34 @@
     <!-- Modal de Transferência de Chat -->
     <div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); background: var(--bg-card);">
-                <div class="modal-header" style="border-bottom: 1px solid var(--border-color); padding: 1.25rem 1.5rem;">
-                    <h5 class="modal-title fw-bold" id="transferModalLabel" style="color: var(--text-color);">Transferir Atendimento</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--close-btn-filter);"></button>
+            <div class="modal-content"
+                style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); background: var(--bg-card);">
+                <div class="modal-header"
+                    style="border-bottom: 1px solid var(--border-color); padding: 1.25rem 1.5rem;">
+                    <h5 class="modal-title fw-bold" id="transferModalLabel" style="color: var(--text-color);">Transferir
+                        Atendimento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        style="filter: var(--close-btn-filter);"></button>
                 </div>
                 <div class="modal-body" style="padding: 1.5rem;">
-                    <p style="color: var(--text-muted); font-size: 0.95rem;">Selecione o atendente para quem deseja transferir esta conversa. O cliente será notificado e a conversa passará para a fila dele imediatamente.</p>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Selecione o atendente para quem deseja
+                        transferir esta conversa. O cliente será notificado e a conversa passará para a fila dele
+                        imediatamente.</p>
                     <div class="mb-3">
-                        <label for="transferAttendantSelect" class="form-label fw-bold" style="color: var(--text-color); font-size: 0.9rem;">Selecionar Atendente</label>
-                        <select class="form-select" id="transferAttendantSelect" style="border-radius: 12px; border: 2px solid var(--border-color); padding: 0.65rem 1rem; background-color: var(--bg-card); color: var(--text-color);">
+                        <label for="transferAttendantSelect" class="form-label fw-bold"
+                            style="color: var(--text-color); font-size: 0.9rem;">Selecionar Atendente</label>
+                        <select class="form-select" id="transferAttendantSelect"
+                            style="border-radius: 12px; border: 2px solid var(--border-color); padding: 0.65rem 1rem; background-color: var(--bg-card); color: var(--text-color);">
                             <option value="">Carregando atendentes...</option>
                         </select>
                     </div>
                 </div>
                 <div class="modal-footer" style="border-top: 1px solid var(--border-color); padding: 1rem 1.5rem;">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 0.5rem 1.25rem;">Cancelar</button>
-                    <button type="button" class="btn btn-primary" onclick="submitTransferChat()" style="border-radius: 12px; padding: 0.5rem 1.5rem; background: var(--primary-color); border: none;">Confirmar Transferência</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                        style="border-radius: 12px; padding: 0.5rem 1.25rem;">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="submitTransferChat()"
+                        style="border-radius: 12px; padding: 0.5rem 1.5rem; background: var(--primary-color); border: none;">Confirmar
+                        Transferência</button>
                 </div>
             </div>
         </div>
@@ -2319,12 +2371,13 @@
             // Preencher dados do atendente logado
             const userName = localStorage.getItem('userName');
             const userRole = localStorage.getItem('userRole');
-            if (userName) {
-                document.getElementById('userDisplay').innerText = userName;
+            const sidebarUserName = document.getElementById('sidebarUserName');
+            if (sidebarUserName && userName) {
+                sidebarUserName.innerText = userName;
             }
-            const roleEl = document.querySelector('.user-role');
-            if (roleEl && userRole) {
-                roleEl.innerText = userRole === 'admin' ? 'Administrador' : 'Operador';
+            const sidebarUserRole = document.getElementById('sidebarUserRole');
+            if (sidebarUserRole && userRole) {
+                sidebarUserRole.innerText = userRole === 'admin' ? 'Administrador' : 'Operador';
             }
 
             // Init Socket.io
@@ -2378,10 +2431,10 @@
             socket.on('chat-transferred', (data) => {
                 if (!activeBotId || data.chat.botId === activeBotId) {
                     updateOrAddChat(data.chat);
-                    
+
                     const currentUserId = localStorage.getItem('userId') || '';
                     const isMyTransferredChat = selectedChat && selectedChat.contactJid === data.chat.contactJid;
-                    
+
                     if (isMyTransferredChat) {
                         if (data.chat.attendantId !== currentUserId) {
                             selectedChat = null;
@@ -2397,7 +2450,7 @@
                     } else if (data.chat.attendantId === currentUserId) {
                         alert(`Você recebeu uma transferência de chat: ${data.chat.contactName}`);
                     }
-                    
+
                     renderChatsList();
                 }
             });
@@ -2422,7 +2475,7 @@
                     } else {
                         activePresences[data.contactJid] = data.presence;
                     }
-                    
+
                     // Limpar estado fantasma de digitação caso falte sinal de pausa
                     if (data.presence !== 'paused') {
                         setTimeout(() => {
@@ -2507,10 +2560,22 @@
             }
         }
 
+        // Toggle User Menu
+        function toggleUserMenu() {
+            const userMenu = document.getElementById('userMenu');
+            if (userMenu) {
+                userMenu.classList.toggle('show');
+            }
+        }
+
+        // Open Profile Tab
+        function openProfileTab() {
+            window.location.href = '/configuracao.html#profile';
+        }
+
         // Logout
         function logout() {
-            localStorage.removeItem('isLoggedIn');
-            localStorage.removeItem('userToken');
+            localStorage.clear();
             window.location.href = '/login';
         }
 
@@ -2670,14 +2735,14 @@
             const filtered = chats.filter(c => {
                 const nameMatch = c.contactName.toLowerCase().includes(query);
                 const phoneMatch = c.contactJid.includes(query);
-                
+
                 let tabMatch = false;
                 if (activeTab === "waiting") {
                     tabMatch = (c.status === "waiting");
                 } else if (activeTab === "attending") {
                     tabMatch = (c.status === "attending" && c.attendantId === currentUserId);
                 }
-                
+
                 return tabMatch && (nameMatch || phoneMatch);
             });
 
@@ -2914,11 +2979,11 @@
                     headers: getHeaders()
                 });
                 const data = await res.json();
-                
+
                 if (Array.isArray(data)) {
                     select.innerHTML = '<option value="">Selecione um atendente...</option>';
                     const currentUserId = localStorage.getItem('userId') || '';
-                    
+
                     data.forEach(user => {
                         if (user.isActive && user.id !== currentUserId) {
                             const option = document.createElement('option');
@@ -2950,10 +3015,10 @@
                 return;
             }
 
-            const body = { 
-                botId: selectedChat.botId, 
-                contactJid: selectedChat.contactJid, 
-                targetAttendantId: targetAttendantId 
+            const body = {
+                botId: selectedChat.botId,
+                contactJid: selectedChat.contactJid,
+                targetAttendantId: targetAttendantId
             };
 
             try {
@@ -2967,7 +3032,7 @@
                     if (transferModalInstance) {
                         transferModalInstance.hide();
                     }
-                    
+
                     alert('Atendimento transferido com sucesso!');
 
                     selectedChat = null;
@@ -3053,7 +3118,7 @@
 
                 // Verifica se é imagem, vídeo, áudio ou documento
                 let textHtml = "";
-                
+
                 if (msg.content.includes('[AudioUrl:')) {
                     const startIdx = msg.content.indexOf('[AudioUrl:') + 10;
                     const endIdx = msg.content.indexOf(']', startIdx);
@@ -3096,10 +3161,10 @@
                         const fileUrl = parts[0];
                         const filenamePart = parts.find(p => p.startsWith('filename:'));
                         const originalName = filenamePart ? filenamePart.replace('filename:', '') : 'Documento';
-                        
+
                         const isSentColor = isSent ? 'text-white' : 'text-dark';
                         const isSentColorMuted = isSent ? 'text-white-50' : 'text-muted';
-                        
+
                         textHtml = `
                             <a href="${fileUrl}" target="_blank" class="d-inline-flex align-items-center gap-3 p-2" style="border-radius: 8px; text-decoration: none; max-width: 280px; background: rgba(0,0,0,0.06);">
                                 <i class="fas fa-file-alt ${isSentColor}" style="font-size: 1.5rem;"></i>
@@ -3228,7 +3293,7 @@
 
             currentChatHistory.forEach(msg => {
                 const content = msg.content || "";
-                
+
                 // Parse Image
                 if (content.includes('[ImageUrl:')) {
                     const startIdx = content.indexOf('[ImageUrl:') + 10;
@@ -3478,18 +3543,18 @@
         function handleChatInput(e) {
             const val = e.target.value;
             const caretPos = e.target.selectionStart;
-            
+
             // Encontra o último segmento antes do cursor iniciando com '/'
             const textBeforeCaret = val.slice(0, caretPos);
             const slashIndex = textBeforeCaret.lastIndexOf('/');
-            
+
             if (slashIndex !== -1 && (slashIndex === 0 || textBeforeCaret[slashIndex - 1] === ' ')) {
                 const query = textBeforeCaret.slice(slashIndex).toLowerCase(); // Mantém a barra no início para buscar "/..."
-                filteredQuickMsgs = quickMessages.filter(msg => 
+                filteredQuickMsgs = quickMessages.filter(msg =>
                     msg.shortcut.toLowerCase().startsWith(query) ||
                     msg.shortcut.toLowerCase().includes(query)
                 );
-                
+
                 if (filteredQuickMsgs.length > 0) {
                     // Se o index atual estiver fora dos limites do filtro atualizado, reseta
                     if (activeQuickMsgIndex >= filteredQuickMsgs.length) {
@@ -3509,7 +3574,7 @@
         function handleKeyDown(e) {
             const container = document.getElementById('quickMsgAutocomplete');
             const isAutocompleteOpen = container && container.style.display === 'block';
-            
+
             if (isAutocompleteOpen) {
                 if (e.key === 'ArrowDown') {
                     e.preventDefault();
@@ -3542,7 +3607,7 @@
         function showQuickMsgAutocomplete(slashIndex, caretPos) {
             const container = document.getElementById('quickMsgAutocomplete');
             container.innerHTML = '';
-            
+
             filteredQuickMsgs.forEach((msg, idx) => {
                 const item = document.createElement('div');
                 item.className = `quick-msg-autocomplete-item${idx === activeQuickMsgIndex ? ' active' : ''}`;
@@ -3550,17 +3615,17 @@
                     <span class="quick-msg-autocomplete-shortcut">${escapeHtml(msg.shortcut)}</span>
                     <span class="quick-msg-autocomplete-text">${escapeHtml(msg.content)}</span>
                 `;
-                
+
                 item.onclick = () => {
                     selectQuickMessage(msg, slashIndex, caretPos);
                 };
-                
+
                 container.appendChild(item);
             });
-            
+
             container.style.display = 'block';
         }
-        
+
         function hideQuickMsgAutocomplete() {
             const container = document.getElementById('quickMsgAutocomplete');
             if (container) {
@@ -3568,25 +3633,25 @@
             }
             activeQuickMsgIndex = -1;
         }
-        
+
         function selectQuickMessage(msg, slashIndex, caretPos) {
             const input = document.getElementById('chatInput');
             const val = input.value;
-            
+
             const before = val.slice(0, slashIndex);
             const after = val.slice(caretPos);
-            
+
             let messageContent = msg.content;
             if (selectedChat && selectedChat.contactName) {
                 messageContent = messageContent.replace(/{nome}/g, selectedChat.contactName);
             }
-            
+
             input.value = before + messageContent + after;
             input.focus();
-            
+
             const newCaretPos = slashIndex + messageContent.length;
             input.setSelectionRange(newCaretPos, newCaretPos);
-            
+
             hideQuickMsgAutocomplete();
         }
 
@@ -3940,7 +4005,7 @@
                 if (data.fileName) {
                     const fileUrl = `/uploads/${data.fileName}`;
                     const name = file.name.toLowerCase();
-                    
+
                     let messageTag = "";
                     if (name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.gif') || name.endsWith('.webp')) {
                         messageTag = `[ImageUrl:${fileUrl}]`;
@@ -3949,7 +4014,7 @@
                     } else {
                         messageTag = `[DocumentUrl:${fileUrl}|filename:${file.name}]`;
                     }
-                    
+
                     await submitMessage(messageTag);
                 } else {
                     alert('Erro ao fazer upload do anexo: ' + (data.error || 'Erro desconhecido'));

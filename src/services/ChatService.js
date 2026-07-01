@@ -279,6 +279,22 @@ class ChatService {
                 io.emit('chat-updated', chatData);
             }
 
+            // Envia mensagem via WhatsApp informando que o atendimento foi capturado
+            try {
+                const BotManagerService = require('./BotManagerService');
+                const botInstance = await BotManagerService.getBotInstance(botId);
+                if (botInstance && botInstance.isConnected) {
+                    await botInstance.sendMessage(
+                        canonicalJid,
+                        `Atendimento Capturado pelo atendente ${attendantName}`,
+                        null,
+                        "Sistema"
+                    );
+                }
+            } catch (err) {
+                console.error('❌ Erro ao enviar mensagem de captura via WhatsApp:', err);
+            }
+
             return chatData;
         } catch (error) {
             console.error('❌ Erro no ChatService.captureChat:', error);
@@ -456,6 +472,30 @@ class ChatService {
                 });
                 // E também emite chat-updated para atualizar a lista lateral de todos os usuários
                 io.emit('chat-updated', chatData);
+            }
+
+            // Envia mensagem via WhatsApp informando que o atendimento foi transferido
+            try {
+                let currentAttendantName = "Suporte";
+                if (currentAttendantId) {
+                    const curUserRes = await db.query('SELECT name FROM users WHERE id = $1', [currentAttendantId]);
+                    if (curUserRes.rows.length > 0) {
+                        currentAttendantName = curUserRes.rows[0].name;
+                    }
+                }
+
+                const BotManagerService = require('./BotManagerService');
+                const botInstance = await BotManagerService.getBotInstance(botId);
+                if (botInstance && botInstance.isConnected) {
+                    await botInstance.sendMessage(
+                        canonicalJid,
+                        `Atendimento transferido de ${currentAttendantName} para ${targetAttendantName}`,
+                        null,
+                        "Sistema"
+                    );
+                }
+            } catch (err) {
+                console.error('❌ Erro ao enviar mensagem de transferência via WhatsApp:', err);
             }
 
             return chatData;

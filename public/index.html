@@ -766,7 +766,6 @@
             width: 280px;
         }
 
-
         .sidebar-header {
             padding: 1.5rem 1rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -790,7 +789,7 @@
         }
 
         .sidebar:hover .sidebar-brand {
-            justify-content: center;
+            justify-content: flex-start;
         }
 
         .sidebar-brand span {
@@ -813,8 +812,6 @@
             align-items: center;
             justify-content: center;
         }
-
-
 
         .sidebar-menu {
             flex: 1;
@@ -893,11 +890,11 @@
             justify-content: center;
         }
 
-
         .sidebar-footer {
             padding: 0.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             margin-top: auto;
+            position: relative;
         }
 
         .user-profile {
@@ -912,11 +909,24 @@
             margin: 0.5rem;
             justify-content: center;
             white-space: nowrap;
+            position: relative;
         }
 
         .sidebar:hover .user-profile {
             gap: 0.75rem;
-            justify-content: space-between;
+            justify-content: flex-start;
+            padding-right: 2.2rem;
+        }
+
+        .user-profile .fa-chevron-down {
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .user-profile .fa-chevron-down {
+            opacity: 1;
         }
 
         .user-profile:hover {
@@ -964,8 +974,6 @@
             font-size: 0.8rem;
         }
 
-
-
         .user-menu {
             position: absolute;
             bottom: 100%;
@@ -978,6 +986,7 @@
             margin-bottom: 0.5rem;
             display: none;
             backdrop-filter: blur(20px);
+            z-index: 1001;
             transition: all 0.3s ease;
         }
 
@@ -1204,7 +1213,7 @@
 
 <body>
     <!-- Sidebar -->
-    <nav class="sidebar" id="sidebar">
+    <div class="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
                 <i class="fas fa-robot"></i>
@@ -1268,29 +1277,30 @@
         </div>
 
         <div class="sidebar-footer">
-            <div class="user-profile" onclick="openProfileTab()" style="cursor: pointer;">
-                <div class="user-avatar">
+            <div class="user-profile" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="sidebarAvatar">
                     <i class="fas fa-user"></i>
                 </div>
                 <div class="user-info">
-                    <div class="user-name" id="userDisplay">Admin</div>
-                    <div class="user-role">Administrador</div>
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-role" id="sidebarUserRole">-</div>
                 </div>
+                <i class="fas fa-chevron-down"></i>
             </div>
 
             <div class="user-menu" id="userMenu">
-                <a href="#" onclick="showSection('profile')">
-                    <i class="fas fa-user-edit"></i>
-                    <span>Meu Perfil</span>
+                <a href="#" onclick="showSection('profile'); return false;">
+                    <i class="fas fa-user-edit"></i> Meu Perfil
                 </a>
-                <a href="#" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Sair</span>
+                <a href="#" onclick="toggleTheme(); return false;">
+                    <i class="fas fa-moon"></i> Tema Escuro
+                </a>
+                <a href="#" onclick="logout(); return false;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
                 </a>
             </div>
         </div>
-        </div>
-    </nav>
+    </div>
 
     <!-- Main Content -->
     <div class="main-content" id="mainContent">

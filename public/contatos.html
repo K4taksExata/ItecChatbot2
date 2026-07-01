@@ -176,7 +176,7 @@
             background: var(--primary-color);
             color: white;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
         }
 
         .sidebar-menu .nav-link i {
@@ -208,12 +208,13 @@
             cursor: pointer;
             transition: all 0.3s ease;
             justify-content: center;
-            overflow: hidden;
+            position: relative;
         }
 
         .sidebar:hover .user-profile {
             gap: 0.75rem;
-            justify-content: space-between;
+            justify-content: flex-start;
+            padding-right: 2.2rem;
         }
 
         .user-avatar {
@@ -230,13 +231,18 @@
         }
 
         .user-info {
-            display: none;
-            flex-direction: column;
+            flex: 1;
+            opacity: 0;
+            width: 0;
             overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+            display: flex;
+            flex-direction: column;
         }
 
         .sidebar:hover .user-info {
-            display: flex;
+            opacity: 1;
+            width: auto;
         }
 
         .user-name {
@@ -254,11 +260,15 @@
         }
 
         .user-profile i.fa-chevron-down {
-            display: none;
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: block;
         }
 
         .sidebar:hover .user-profile i.fa-chevron-down {
-            display: block;
+            opacity: 1;
         }
 
         .user-menu {
@@ -276,7 +286,7 @@
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
         }
 
-        .user-menu.active {
+        .user-menu.show {
             display: flex;
         }
 
@@ -303,10 +313,6 @@
             padding: 2rem;
             transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             min-height: 100vh;
-        }
-
-        .sidebar:hover ~ .main-container {
-            margin-left: 280px;
         }
 
         .page-header {
@@ -538,17 +544,20 @@
         </div>
         <div class="sidebar-footer">
             <div class="user-profile" onclick="toggleUserMenu()">
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <div class="user-avatar" id="sidebarAvatar">U</div>
-                    <div class="user-info">
-                        <div class="user-name" id="sidebarUserName">Carregando...</div>
-                        <div class="user-role" id="sidebarUserRole">-</div>
-                    </div>
+                <div class="user-avatar" id="sidebarAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-role" id="sidebarUserRole">-</div>
                 </div>
                 <i class="fas fa-chevron-down"></i>
             </div>
             <div class="user-menu" id="userMenu">
-                <a href="#" onclick="toggleTheme(); return false;">
+                <a href="#" onclick="window.location.href='/configuracao.html#profile'; return false;">
+                    <i class="fas fa-user-edit"></i> Meu Perfil
+                </a>
+                <a href="#" onclick="toggleTheme(); return false;" id="themeToggleLink">
                     <i class="fas fa-moon"></i> Tema Escuro
                 </a>
                 <a href="#" onclick="logout(); return false;">
@@ -717,8 +726,6 @@
             // Nome do usuário
             document.getElementById('sidebarUserName').innerText = localStorage.getItem('userName') || 'Administrador';
             document.getElementById('sidebarUserRole').innerText = localStorage.getItem('userRole') || 'Admin';
-            const firstLetter = (localStorage.getItem('userName') || 'Admin').substring(0,1).toUpperCase();
-            document.getElementById('sidebarAvatar').innerText = firstLetter;
 
             // Tema Escuro
             const darkTheme = localStorage.getItem('darkTheme') === 'true';
@@ -730,7 +737,7 @@
         });
 
         function toggleUserMenu() {
-            document.getElementById('userMenu').classList.toggle('active');
+            document.getElementById('userMenu').classList.toggle('show');
         }
 
         function toggleTheme() {
@@ -739,7 +746,7 @@
         }
 
         function logout() {
-            localStorage.removeItem('isLoggedIn');
+            localStorage.clear();
             window.location.href = '/login';
         }
 

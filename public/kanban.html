@@ -807,6 +807,7 @@
             padding: 0.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             margin-top: auto;
+            position: relative;
         }
 
         .user-profile {
@@ -821,11 +822,24 @@
             margin: 0.5rem;
             justify-content: center;
             white-space: nowrap;
+            position: relative;
         }
 
         .sidebar:hover .user-profile {
             gap: 0.75rem;
-            justify-content: space-between;
+            justify-content: flex-start;
+            padding-right: 2.2rem;
+        }
+
+        .user-profile .fa-chevron-down {
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .user-profile .fa-chevron-down {
+            opacity: 1;
         }
 
         .user-profile:hover {
@@ -885,6 +899,7 @@
             margin-bottom: 0.5rem;
             display: none;
             backdrop-filter: blur(20px);
+            z-index: 1001;
             transition: all 0.3s ease;
         }
 
@@ -1322,7 +1337,7 @@
 <body>
 
     <!-- Sidebar -->
-    <nav class="sidebar" id="sidebar">
+    <div class="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
                 <i class="fas fa-robot"></i>
@@ -1362,7 +1377,6 @@
                         <span>Usuários do Sistema</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link" href="configuracao.html">
                         <i class="fas fa-cog"></i>
@@ -1375,7 +1389,6 @@
                         <span>Kanban</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link" href="ajuda.html">
                         <i class="fas fa-question-circle"></i>
@@ -1386,28 +1399,30 @@
         </div>
 
         <div class="sidebar-footer">
-            <div class="user-profile" onclick="openProfileTab()" style="cursor: pointer;">
-                <div class="user-avatar">
+            <div class="user-profile" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="sidebarAvatar">
                     <i class="fas fa-user"></i>
                 </div>
                 <div class="user-info">
-                    <div class="user-name" id="userDisplay">Admin</div>
-                    <div class="user-role">Administrador</div>
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-role" id="sidebarUserRole">-</div>
                 </div>
+                <i class="fas fa-chevron-down"></i>
             </div>
 
             <div class="user-menu" id="userMenu">
-                <a href="#" onclick="openProfileTab()">
-                    <i class="fas fa-user-edit"></i>
-                    <span>Meu Perfil</span>
+                <a href="#" onclick="openProfileTab(); return false;">
+                    <i class="fas fa-user-edit"></i> Meu Perfil
                 </a>
-                <a href="#" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Sair</span>
+                <a href="#" onclick="toggleTheme(); return false;">
+                    <i class="fas fa-moon"></i> Tema Escuro
+                </a>
+                <a href="#" onclick="logout(); return false;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
                 </a>
             </div>
         </div>
-    </nav>
+    </div>
 
     <!-- Main Content -->
     <div class="main-content" id="mainContent">
@@ -1716,6 +1731,43 @@
     <script src="agenda-kanban.js"></script>
     <script>
         // Funções auxiliares adicionais
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check auth
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Preencher dados do atendente logado
+            const userName = localStorage.getItem('userName');
+            const userRole = localStorage.getItem('userRole');
+            const sidebarUserName = document.getElementById('sidebarUserName');
+            if (sidebarUserName && userName) {
+                sidebarUserName.innerText = userName;
+            }
+            const sidebarUserRole = document.getElementById('sidebarUserRole');
+            if (sidebarUserRole && userRole) {
+                sidebarUserRole.innerText = userRole === 'admin' ? 'Administrador' : 'Operador';
+            }
+
+            // Tema Escuro
+            const darkTheme = localStorage.getItem('darkTheme') === 'true';
+            if (darkTheme) {
+                document.body.classList.add('dark-theme');
+                const themeIcon = document.getElementById('themeIcon');
+                if (themeIcon) {
+                    themeIcon.className = 'fas fa-sun';
+                }
+            }
+        });
+
+        function toggleUserMenu() {
+            const userMenu = document.getElementById('userMenu');
+            if (userMenu) {
+                userMenu.classList.toggle('show');
+            }
+        }
+
         function toggleTheme() {
             document.body.classList.toggle('dark-theme');
             const themeIcon = document.getElementById('themeIcon');
@@ -1727,11 +1779,12 @@
         }
 
         function openProfileTab() {
-            window.location.href = '/configuracao#users';
+            window.location.href = '/configuracao.html#profile';
         }
 
         function logout() {
             if (confirm('Tem certeza que deseja sair?')) {
+                localStorage.clear();
                 window.location.href = 'login.html';
             }
         }

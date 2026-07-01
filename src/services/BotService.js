@@ -163,6 +163,17 @@ async function updateBot(botId, updates) {
  */
 async function deleteBot(botId) {
     const db = getDatabase();
+    
+    try {
+        // Limpar dependências para evitar erro de Foreign Key
+        await db.query('DELETE FROM messages WHERE botid = $1', [botId]).catch(() => {});
+        await db.query('DELETE FROM chats WHERE "botId" = $1', [botId]).catch(() => {});
+        await db.query('DELETE FROM contacts WHERE "botId" = $1', [botId]).catch(() => {});
+        await db.query('DELETE FROM bot_qa WHERE "botId" = $1', [botId]).catch(() => {});
+    } catch (e) {
+        console.error('Erro ao limpar dependências do bot:', e);
+    }
+
     await db.query('DELETE FROM bots WHERE id = $1', [botId]);
     return true;
 }

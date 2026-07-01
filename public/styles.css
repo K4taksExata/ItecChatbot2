@@ -628,6 +628,11 @@ body.dark-theme .stat-content p {
 }
 
 /* Tema escuro para tabelas */
+body.dark-theme .table {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: var(--text-light) !important;
+}
+
 body.dark-theme .table th {
     background: #404040;
     color: #e9ecef;

@@ -287,12 +287,15 @@
             flex: 1;
             padding: 1rem 0;
             overflow-y: auto;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none;  /* IE e Edge */
+            scrollbar-width: none;
+            /* Firefox */
+            -ms-overflow-style: none;
+            /* IE e Edge */
         }
 
         .sidebar-menu::-webkit-scrollbar {
-            display: none; /* Chrome, Safari e Opera */
+            display: none;
+            /* Chrome, Safari e Opera */
         }
 
         .sidebar-menu .nav-item {
@@ -364,6 +367,7 @@
             padding: 0.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             margin-top: auto;
+            position: relative;
         }
 
         .user-profile {
@@ -378,11 +382,24 @@
             margin: 0.5rem;
             justify-content: center;
             white-space: nowrap;
+            position: relative;
         }
 
         .sidebar:hover .user-profile {
             gap: 0.75rem;
-            justify-content: space-between;
+            justify-content: flex-start;
+            padding-right: 2.2rem;
+        }
+
+        .user-profile .fa-chevron-down {
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .user-profile .fa-chevron-down {
+            opacity: 1;
         }
 
         .user-profile:hover {
@@ -442,6 +459,7 @@
             margin-bottom: 0.5rem;
             display: none;
             backdrop-filter: blur(20px);
+            z-index: 1001;
             transition: all 0.3s ease;
         }
 
@@ -1330,7 +1348,7 @@
 <body>
 
     <!-- Sidebar -->
-    <nav class="sidebar" id="sidebar">
+    <div class="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
                 <i class="fas fa-robot"></i>
@@ -1382,7 +1400,6 @@
                         <span>Kanban</span>
                     </a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link" href="ajuda.html">
                         <i class="fas fa-question-circle"></i>
@@ -1393,28 +1410,30 @@
         </div>
 
         <div class="sidebar-footer">
-            <div class="user-profile" onclick="openProfileTab()" style="cursor: pointer;">
-                <div class="user-avatar">
+            <div class="user-profile" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="sidebarAvatar">
                     <i class="fas fa-user"></i>
                 </div>
                 <div class="user-info">
-                    <div class="user-name" id="userDisplay">Admin</div>
-                    <div class="user-role">Administrador</div>
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-role" id="sidebarUserRole">-</div>
                 </div>
+                <i class="fas fa-chevron-down"></i>
             </div>
 
             <div class="user-menu" id="userMenu">
-                <a href="#" onclick="showSection('profile')">
-                    <i class="fas fa-user-edit"></i>
-                    <span>Meu Perfil</span>
+                <a href="#" onclick="openProfileTab(); return false;">
+                    <i class="fas fa-user-edit"></i> Meu Perfil
                 </a>
-                <a href="#" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Sair</span>
+                <a href="#" onclick="toggleTheme(); return false;">
+                    <i class="fas fa-moon"></i> Tema Escuro
+                </a>
+                <a href="#" onclick="logout(); return false;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
                 </a>
             </div>
         </div>
-    </nav>
+    </div>
 
     <!-- Main Content -->
     <div class="main-content" id="mainContent">
@@ -1884,7 +1903,11 @@
         // Carregar tema salvo
         function loadTheme() {
             const isDark = localStorage.getItem('darkTheme') === 'true';
-            const accentColor = localStorage.getItem('accentColor') || '#007bff';
+            let accentColor = localStorage.getItem('accentColor');
+            if (!accentColor || accentColor === '#007bff') {
+                accentColor = '#10b981';
+                localStorage.setItem('accentColor', '#10b981');
+            }
 
             // Aplicar tema
             if (isDark) {
@@ -2096,10 +2119,22 @@
 
         // Carregar informações do usuário
         function loadUserInfo() {
-            const username = localStorage.getItem('username') || 'Admin';
+            const username = localStorage.getItem('userName') || localStorage.getItem('username') || 'Admin';
+            const userRole = localStorage.getItem('userRole') || 'admin';
+            
             const userDisplay = document.getElementById('userDisplay');
             if (userDisplay) {
                 userDisplay.textContent = username;
+            }
+            
+            const sidebarUserName = document.getElementById('sidebarUserName');
+            if (sidebarUserName) {
+                sidebarUserName.textContent = username;
+            }
+            
+            const sidebarUserRole = document.getElementById('sidebarUserRole');
+            if (sidebarUserRole) {
+                sidebarUserRole.textContent = userRole === 'admin' ? 'Administrador' : 'Operador';
             }
 
             // Atualizar informações na seção "Meu Perfil"
@@ -2108,42 +2143,8 @@
             const currentUserRole = document.getElementById('currentUserRole');
 
             if (currentUserName) currentUserName.textContent = username;
-            if (currentUserEmail) currentUserEmail.textContent = 'admin@exata.com';
-            if (currentUserRole) currentUserRole.textContent = 'Administrador do Sistema';
-        }
-
-        // Logout
-        function logout() {
-            if (confirm('Tem certeza que deseja sair?')) {
-                localStorage.removeItem('isLoggedIn');
-                localStorage.removeItem('username');
-                localStorage.removeItem('rememberMe');
-                showAlert('Logout realizado com sucesso!', 'success');
-
-                setTimeout(() => {
-                    window.location.href = '/login';
-                }, 1000);
-            }
-        }
-
-        // Mostrar alerta
-        function showAlert(message, type = 'info') {
-            const alertDiv = document.createElement('div');
-            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
-            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
-            alertDiv.innerHTML = `
-                <i class="fas fa-${type === 'danger' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            `;
-
-            document.body.appendChild(alertDiv);
-
-            setTimeout(() => {
-                if (alertDiv.parentNode) {
-                    alertDiv.parentNode.removeChild(alertDiv);
-                }
-            }, 5000);
+            if (currentUserEmail) currentUserEmail.textContent = localStorage.getItem('userEmail') || 'admin@exata.com';
+            if (currentUserRole) currentUserRole.textContent = userRole === 'admin' ? 'Administrador' : 'Operador';
         }
 
         // Help Chat Functions
