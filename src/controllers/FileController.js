@@ -1,8 +1,7 @@
 const fs = require('fs-extra');
 const path = require('path');
 const { DIRS } = require('../config');
-const { execFile } = require('child_process');
-const ffmpegPath = require('ffmpeg-static');
+const { convertToWhatsAppOgg } = require('../utils/audio');
 
 class FileController {
     /**
@@ -25,25 +24,16 @@ class FileController {
                 finalExt = this.getExtensionFromMimeType(req.file.mimetype);
             }
             
-            // Caso seja áudio (por exemplo, gravado via MediaRecorder no frontend como .webm)
-            // convertemos para .ogg usando o ffmpeg para compatibilidade nativa no WhatsApp
-            const isAudio = ext === '.webm' || req.file.mimetype.startsWith('audio/');
+            // Caso seja áudio (por exemplo, gravado via MediaRecorder no frontend como .webm, ou enviado como .mp3, etc.)
+            // convertemos para .ogg usando o nosso utilitário para compatibilidade nativa no WhatsApp
+            const isAudio = ['.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.opus', '.amr'].includes(ext) || req.file.mimetype.startsWith('audio/');
             
             if (isAudio) {
                 const newFileName = req.file.filename + '.ogg';
                 const newFilePath = path.join(path.dirname(filePath), newFileName);
                 
-                // Converter usando o ffmpeg estático com parâmetros de qualidade de estúdio (Opus 64kbps, 48kHz)
-                await new Promise((resolve, reject) => {
-                    execFile(ffmpegPath, ['-y', '-i', filePath, '-c:a', 'libopus', '-b:a', '64k', '-ar', '48000', '-ac', '1', newFilePath], (error) => {
-                        if (error) {
-                            console.error('[ERRO CONVERSÃO FFMPEG]', error);
-                            reject(error);
-                        } else {
-                            resolve();
-                        }
-                    });
-                });
+                // Converter usando o utilitário compartilhado (Opus 32kbps, 48kHz, Mono)
+                await convertToWhatsAppOgg(filePath, newFilePath);
                 
                 // Apagar o arquivo original temporário enviado pelo multer
                 await fs.remove(filePath);

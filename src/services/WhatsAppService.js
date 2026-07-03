@@ -860,6 +860,24 @@ class WhatsAppService {
                 const filename = audioPath.replace('/uploads/', '');
                 const { DIRS } = require('../config');
                 const filepath = path.join(DIRS.uploads, filename);
+
+                // Garantir o formato correto do áudio antes de enviar (Opus, OGG, 48kHz, Mono, 32kbps)
+                const { convertToWhatsAppOgg } = require('../utils/audio');
+                const tempConvertedPath = filepath + '_temp.ogg';
+                
+                try {
+                    if (await fs.pathExists(filepath)) {
+                        await convertToWhatsAppOgg(filepath, tempConvertedPath);
+                        // Substitui o original pelo áudio convertido e padronizado
+                        await fs.move(tempConvertedPath, filepath, { overwrite: true });
+                    }
+                } catch (convErr) {
+                    console.error('[ERRO TRANSCODIFICAÇÃO WHATSAPP]', convErr);
+                    if (await fs.pathExists(tempConvertedPath)) {
+                        await fs.remove(tempConvertedPath).catch(() => {});
+                    }
+                }
+
                 const buffer = await fs.readFile(filepath);
 
                 sentMsg = await this.sock.sendMessage(to, {
