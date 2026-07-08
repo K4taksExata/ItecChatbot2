@@ -316,6 +316,117 @@ class WhatsAppService {
             }
         });
 
+        this.sock.ev.on('messaging-history.set', async ({ chats, contacts, messages, isLatest }) => {
+            try {
+                this.emitLog(` Recebido histórico de sincronização: ${contacts?.length || 0} contatos.`);
+                if (contacts && contacts.length > 0) {
+                    const ContactService = require('./ContactService');
+                    let importedCount = 0;
+                    for (const contact of contacts) {
+                        let jid = contact.id;
+                        if (!jid || jid.includes('@g.us') || jid.endsWith('@broadcast')) continue;
+
+                        const lid = contact.lid || (jid.endsWith('@lid') ? jid : null);
+                        const phoneNumber = contact.phoneNumber || (jid.endsWith('@s.whatsapp.net') ? jid.split('@')[0] : null);
+                        const pnJid = phoneNumber ? (phoneNumber.includes('@') ? phoneNumber : `${phoneNumber.replace(/\D/g, '')}@s.whatsapp.net`) : null;
+
+                        if (lid && pnJid) {
+                            await ContactService.saveLidMapping(lid, pnJid);
+                        }
+
+                        if (jid.endsWith('@lid')) {
+                            const resolvedJid = pnJid || await ContactService.getJidByLid(jid);
+                            if (resolvedJid) {
+                                jid = resolvedJid;
+                            }
+                        }
+
+                        if (jid.includes('@lid')) continue;
+
+                        const cleanPhone = jid.split('@')[0];
+                        const name = contact.name || contact.notify || contact.verifiedName || cleanPhone;
+                        const contactResult = await ContactService.createOrUpdateContact(this.botId, name, cleanPhone, jid);
+                        if (contactResult) {
+                            importedCount++;
+                        }
+                    }
+                    this.emitLog(` Importados/atualizados ${importedCount} contatos do histórico do WhatsApp.`);
+                }
+            } catch (e) {
+                this.emitLog(` Erro ao processar histórico de mensagens/contatos: ${e.message}`, 'error');
+            }
+        });
+
+        this.sock.ev.on('call', async (calls) => {
+            try {
+                const NotificationService = require('./NotificationService');
+                for (const call of calls) {
+                    if (call.status === 'offer') {
+                        const fromJid = call.from;
+                        const callId = call.id;
+
+                        this.emitLog(` Chamada de voz/vídeo recebida de: ${fromJid} (ID: ${callId})`);
+
+                        // 1. Rejeitar a chamada no WhatsApp
+                        try {
+                            await this.sock.rejectCall(callId, fromJid);
+                        } catch (rejectErr) {
+                            this.emitLog(` Erro ao rejeitar chamada: ${rejectErr.message}`, 'error');
+                        }
+
+                        // 2. Resolver o nome real do contato
+                        let callerName = fromJid.split('@')[0];
+                        try {
+                            const db = require('./DatabaseService').getDatabase();
+                            const contactRes = await db.query(
+                                'SELECT name FROM contacts WHERE "botId" = $1 AND jid = $2',
+                                [this.botId, fromJid]
+                            );
+                            if (contactRes.rows.length > 0 && contactRes.rows[0].name) {
+                                callerName = contactRes.rows[0].name;
+                            }
+                        } catch (err) { }
+
+                        // 3. Enviar mensagem automática via WhatsApp
+                        const autoMsg = `Olá! No momento não conseguimos atender chamadas de voz ou vídeo por este número de WhatsApp. 📞\n\nPor favor, nos envie uma mensagem de texto ou áudio que responderemos o mais rápido possível! Obrigado.`;
+                        try {
+                            await this.sendMessage(fromJid, autoMsg);
+                        } catch (sendErr) {
+                            this.emitLog(` Erro ao enviar aviso de chamada rejeitada: ${sendErr.message}`, 'error');
+                        }
+
+                        // 4. Criar notificação no sistema para todos os operadores/administradores
+                        try {
+                            const db = require('./DatabaseService').getDatabase();
+                            const usersRes = await db.query('SELECT id FROM users');
+                            for (const userRow of usersRes.rows) {
+                                await NotificationService.createNotification({
+                                    userId: userRow.id,
+                                    title: 'Chamada Recusada',
+                                    message: `O contato ${callerName} tentou ligar, mas a chamada foi recusada automaticamente.`,
+                                    type: 'Aviso',
+                                    sentBy: 'WhatsApp Link'
+                                });
+                            }
+                        } catch (notifErr) {
+                            this.emitLog(` Erro ao criar notificação de chamada: ${notifErr.message}`, 'error');
+                        }
+
+                        // 5. Emitir evento Socket.IO para abrir alerta de chamada no frontend
+                        if (this.io) {
+                            this.io.emit('whatsapp-incoming-call', {
+                                botId: this.botId,
+                                contactJid: fromJid,
+                                contactName: callerName
+                            });
+                        }
+                    }
+                }
+            } catch (err) {
+                this.emitLog(` Erro geral no tratamento de chamadas: ${err.message}`, 'error');
+            }
+        });
+
         this.sock.ev.on('creds.update', saveCreds);
 
         this.sock.ev.on('messages.upsert', async (m) => {
@@ -426,8 +537,36 @@ class WhatsAppService {
         try {
             let sender = msg.key.remoteJid;
             if (!sender || sender.endsWith('@broadcast') || sender.endsWith('@g.us')) return;
+
+            // Evitar processamento de mensagens duplicadas (deduplicação por ID de mensagem)
+            if (msg.key.id) {
+                if (!this.processedMessageIds) {
+                    this.processedMessageIds = new Set();
+                }
+                if (this.processedMessageIds.has(msg.key.id)) {
+                    this.emitLog(` [Deduplication] Mensagem já processada em memória (ID: ${msg.key.id})`);
+                    return;
+                }
+                this.processedMessageIds.add(msg.key.id);
+                // Limitar tamanho do Set cache
+                if (this.processedMessageIds.size > 1000) {
+                    const firstItem = this.processedMessageIds.values().next().value;
+                    this.processedMessageIds.delete(firstItem);
+                }
+
+                const { getDatabase } = require('./DatabaseService');
+                const db = getDatabase();
+                if (db) {
+                    const existingMsg = await db.query('SELECT id FROM messages WHERE id = $1', [msg.key.id]);
+                    if (existingMsg.rows.length > 0) {
+                        this.emitLog(` [Deduplication] Mensagem já existe no banco de dados (ID: ${msg.key.id})`);
+                        return;
+                    }
+                }
+            }
+
             const isGroup = sender.endsWith('@g.us');
-            const senderName = msg.pushName || 'Usuário';
+            let senderName = msg.pushName || 'Usuário';
 
             const ContactService = require('./ContactService');
 
@@ -462,6 +601,38 @@ class WhatsAppService {
             }
 
             if (isGroup && this.config.ignoreGroups) return;
+
+            const { getDatabase } = require('./DatabaseService');
+            const db = getDatabase();
+
+            // Obter nome real/salvo do contato se não estiver presente na mensagem atual
+            if (db) {
+                let alternateJid = null;
+                if (sender.endsWith('@s.whatsapp.net')) {
+                    alternateJid = await ContactService.getLidByJid(sender);
+                } else if (sender.endsWith('@lid')) {
+                    alternateJid = await ContactService.getJidByLid(sender);
+                }
+                const jidsToCheck = [sender];
+                if (alternateJid) jidsToCheck.push(alternateJid);
+
+                const contactRes = await db.query(
+                    'SELECT name FROM contacts WHERE "botId" = $1 AND jid = ANY($2)',
+                    [this.botId, jidsToCheck]
+                );
+
+                if (contactRes.rows.length > 0 && contactRes.rows[0].name) {
+                    senderName = contactRes.rows[0].name;
+                } else {
+                    const chatRes = await db.query(
+                        'SELECT "contactName" FROM chats WHERE "botId" = $1 AND "contactJid" = ANY($2)',
+                        [this.botId, jidsToCheck]
+                    );
+                    if (chatRes.rows.length > 0 && chatRes.rows[0].contactName && chatRes.rows[0].contactName !== 'Cliente WhatsApp' && !chatRes.rows[0].contactName.startsWith('Contato ')) {
+                        senderName = chatRes.rows[0].contactName;
+                    }
+                }
+            }
 
             // Se for mensagem de reação (reagir/desreagir) do WhatsApp
             if (msg.message?.reactionMessage) {
@@ -517,8 +688,6 @@ class WhatsAppService {
             } catch (err) { }
 
             // Verificar status anterior do chat para saber se envia mensagem de boas-vindas
-            const { getDatabase } = require('./DatabaseService');
-            const db = getDatabase();
             let isNewSession = false;
             if (db) {
                 const ContactService = require('./ContactService');
@@ -550,11 +719,34 @@ class WhatsAppService {
 
             await ChatService.createOrUpdateChat(this.botId, sender, senderName, 'waiting', profilePicUrl);
 
+            let isOutsideOffice = false;
+            try {
+                const BusinessHoursService = require('./BusinessHoursService');
+                isOutsideOffice = await BusinessHoursService.isOutsideBusinessHours();
+            } catch (err) {
+                console.error('Erro ao verificar expediente:', err);
+            }
+
             if (isNewSession) {
                 try {
-                    await this.sendMessage(sender, "Bem-vindo ao suporte da Itec, como posso ajudar?", null, "Robô IA");
+                    if (isOutsideOffice) {
+                        const BusinessHoursService = require('./BusinessHoursService');
+                        const { outOfOfficeTemplate } = await BusinessHoursService.getSettings();
+                        const cleanPhone = sender.split('@')[0];
+                        const outOfOfficeMessage = outOfOfficeTemplate
+                            .replace(/{nome}/g, senderName || 'Cliente')
+                            .replace(/{telefone}/g, cleanPhone);
+                        await this.sendMessage(sender, outOfOfficeMessage, null, "Suporte Itec (Fora de Expediente)");
+                    } else {
+                        const welcomeTemplate = await getSetting('welcomeMessageTemplate', 'Bem-vindo ao suporte da Itec, como posso ajudar?');
+                        const cleanPhone = sender.split('@')[0];
+                        const welcomeMessage = welcomeTemplate
+                            .replace(/{nome}/g, senderName || 'Cliente')
+                            .replace(/{telefone}/g, cleanPhone);
+                        await this.sendMessage(sender, welcomeMessage, null, "Suporte Itec");
+                    }
                 } catch (sendErr) {
-                    this.emitLog(`Erro ao enviar mensagem de boas-vindas: ${sendErr.message}`, 'error');
+                    this.emitLog(`Erro ao enviar mensagem inicial: ${sendErr.message}`, 'error');
                 }
             }
 
@@ -621,8 +813,8 @@ class WhatsAppService {
 
                     await HistoryService.saveMessage(this.botId, sender, 'user', audioContent, msg.key.id, senderName);
 
-                    // Responder via AI se o robô estiver no comando
-                    if (!isAttending && transcription) {
+                    // Responder via AI se o robô estiver no comando (e não for início de conversa e não for fora de expediente)
+                    if (!isNewSession && !isOutsideOffice && !isAttending && transcription) {
                         const response = await this.processAI(transcription, sender);
                         if (response) await this.sendMessage(sender, response);
                     }
@@ -686,7 +878,7 @@ class WhatsAppService {
             } else if (text) {
                 this.emitLog(` Mensagem de ${senderName}: ${text.substring(0, 50)}`);
                 await HistoryService.saveMessage(this.botId, sender, 'user', textToSave, msg.key.id, senderName);
-                if (!isAttending) {
+                if (!isNewSession && !isOutsideOffice && !isAttending) {
                     const response = await this.processAI(text, sender);
                     if (response) await this.sendMessage(sender, response);
                 }
@@ -700,6 +892,22 @@ class WhatsAppService {
      * ✅ PROCESSAMENTO COM PRIORIDADE: ARQUIVOS (DOCS) PRIMEIRO, DEPOIS QA
      */
     async processAI(text, userId) {
+        const lowerText = text.toLowerCase().trim();
+        const humanKeywords = [
+            "atendente", "humano", "falar com atendente", "falar com humano",
+            "falar com pessoa", "suporte humano", "atendente humano", "operador",
+            "falar com operador", "transferir", "ajuda humana", "pessoa real", "atendimento humano",
+            "falar com alguem", "falar com alguém"
+        ];
+        const requestedHuman = humanKeywords.some(kw => lowerText.includes(kw));
+
+        if (requestedHuman) {
+            this.emitLog(` ⚠️ Solicitação de atendente humano detectada para ${userId}`);
+            const ChatService = require('./ChatService');
+            await ChatService.setChatNeedsHuman(this.botId, userId, true);
+            return "Entendido! Estou chamando um atendente humano para falar com você. Por favor, aguarde um momento. 🧑‍💻";
+        }
+
         if (!this.openaiService && !(await this.initializeOpenAI())) {
             this.emitLog(` IA desativada para esta mensagem`);
             return null;
@@ -756,7 +964,12 @@ class WhatsAppService {
             return bestMatch.answer;
         }
 
-        // 3. Se nada foi encontrado, retorna a resposta do assistente (que geralmente é um "não encontrei")
+        // 3. Se nada foi encontrado, significa falha do bot
+        this.emitLog(` ⚠️ Intervenção humana necessária por falta de respostas para ${userId}`);
+        const ChatService = require('./ChatService');
+        await ChatService.setChatNeedsHuman(this.botId, userId, true);
+
+        // Retorna a resposta do assistente (que geralmente é um "não encontrei")
         this.emitLog(` [No Match] Confiança QA: ${confidencePercent}% | Retornando resposta padrão.`);
         return docAnswer || "Desculpe, não encontrei essa informação na minha base de conhecimento.";
     }
@@ -791,13 +1004,13 @@ class WhatsAppService {
         }
     }
 
-    async sendMessage(to, text, quotedMsgId = null, senderName = 'Robô IA') {
+    async sendMessage(to, text, quotedMsgId = null, senderName = 'Suporte Itec') {
         if (!this.isConnected || !this.sock) return;
         try {
             const isAudio = text.startsWith('[AudioUrl:') && text.endsWith(']');
 
             // Simular digitação/gravação antes de enviar para humanizar a conversa (apenas para o robô)
-            if (senderName === 'Robô IA') {
+            if (senderName === 'Suporte Itec') {
                 try {
                     if (isAudio) {
                         await this.sock.sendPresenceUpdate('recording', to);
@@ -859,22 +1072,26 @@ class WhatsAppService {
                 const audioPath = text.replace('[AudioUrl:', '').replace(']', '');
                 const filename = audioPath.replace('/uploads/', '');
                 const { DIRS } = require('../config');
-                const filepath = path.join(DIRS.uploads, filename);
+                let filepath = path.join(DIRS.uploads, filename);
 
-                // Garantir o formato correto do áudio antes de enviar (Opus, OGG, 48kHz, Mono, 32kbps)
-                const { convertToWhatsAppOgg } = require('../utils/audio');
-                const tempConvertedPath = filepath + '_temp.ogg';
-                
-                try {
-                    if (await fs.pathExists(filepath)) {
-                        await convertToWhatsAppOgg(filepath, tempConvertedPath);
-                        // Substitui o original pelo áudio convertido e padronizado
-                        await fs.move(tempConvertedPath, filepath, { overwrite: true });
-                    }
-                } catch (convErr) {
-                    console.error('[ERRO TRANSCODIFICAÇÃO WHATSAPP]', convErr);
-                    if (await fs.pathExists(tempConvertedPath)) {
-                        await fs.remove(tempConvertedPath).catch(() => {});
+                // Só converte se não for um arquivo .ogg já padronizado (para evitar dupla compressão)
+                if (path.extname(filepath).toLowerCase() !== '.ogg') {
+                    const { convertToWhatsAppOgg } = require('../utils/audio');
+                    const tempConvertedPath = filepath.replace(path.extname(filepath), '') + '_temp.ogg';
+                    const finalOggPath = filepath.replace(path.extname(filepath), '') + '.ogg';
+                    
+                    try {
+                        if (await fs.pathExists(filepath)) {
+                            await convertToWhatsAppOgg(filepath, tempConvertedPath);
+                            // Substitui o original pelo áudio convertido e padronizado
+                            await fs.move(tempConvertedPath, finalOggPath, { overwrite: true });
+                            filepath = finalOggPath;
+                        }
+                    } catch (convErr) {
+                        console.error('[ERRO TRANSCODIFICAÇÃO WHATSAPP]', convErr);
+                        if (await fs.pathExists(tempConvertedPath)) {
+                            await fs.remove(tempConvertedPath).catch(() => {});
+                        }
                     }
                 }
 
@@ -923,7 +1140,7 @@ class WhatsAppService {
                     fileName: originalName
                 }, options);
             } else {
-                const textWithSender = `*${senderName}*: ${text}`;
+                const textWithSender = `*${senderName}*\n${text}`;
                 sentMsg = await this.sock.sendMessage(to, { text: textWithSender }, options);
             }
             const sentId = sentMsg?.key?.id || `msg_${Date.now()}`;
@@ -1044,7 +1261,9 @@ class WhatsAppService {
                 defaultQueryTimeoutMs: 60000,
                 keepAliveIntervalMs: 30000,
                 retryRequestDelayMs: 5000,
-                msgRetryCounterCache: null // Evitar problemas de recriptografia recorrente
+                msgRetryCounterCache: null, // Evitar problemas de recriptografia recorrente
+                syncFullHistory: true,
+                shouldSyncHistoryMessage: () => true
             });
 
             this.setupEvents(saveCreds);

@@ -7,9 +7,10 @@ const ffmpegPath = require('ffmpeg-static');
  * Converte um arquivo de áudio para o formato ideal do WhatsApp:
  * - Codec: Opus (libopus)
  * - Container: OGG (extensão .ogg)
- * - Sample Rate: 48000 Hz
+ * - Sample Rate: 24000 Hz (frequência ideal para voz humana sem desperdício de dados)
  * - Mono (1 canal)
- * - Bitrate: 32 kbps (dentro da faixa recomendada de 24 kbps a 64 kbps)
+ * - Bitrate: 64 kbps (alta qualidade, sem artefatos metálicos)
+ * - Otimização: VOIP (otimizado para voz)
  * 
  * @param {string} inputPath Caminho do arquivo de áudio de entrada
  * @param {string} outputPath Caminho do arquivo de áudio de saída
@@ -21,16 +22,18 @@ function convertToWhatsAppOgg(inputPath, outputPath) {
         // -y: Sobrescreve o arquivo de saída se já existir
         // -i: Arquivo de entrada
         // -c:a libopus: Utiliza o encoder Opus (ideal para WhatsApp)
-        // -b:a 32k: Define o bitrate para 32 kbps (reduz tamanho e melhora estabilidade)
-        // -ar 48000: Define o sample rate de áudio para 48 kHz
+        // -b:a 64k: Define o bitrate para 64 kbps (alta fidelidade para voz)
+        // -ar 24000: Define o sample rate de áudio para 24 kHz (super-wideband, ideal para voz)
         // -ac 1: Converte o canal de áudio para Mono (1 canal)
+        // -application voip: Otimiza o codificador Opus especificamente para voz/fala humana
         const args = [
             '-y',
             '-i', inputPath,
             '-c:a', 'libopus',
-            '-b:a', '32k',
-            '-ar', '48000',
+            '-b:a', '64k',
+            '-ar', '24000',
             '-ac', '1',
+            '-application', 'voip',
             outputPath
         ];
 

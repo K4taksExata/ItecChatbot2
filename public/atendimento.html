@@ -43,6 +43,35 @@
             color: var(--text-light);
         }
 
+        /* Date Divider in Chat */
+        .chat-date-divider {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 1.5rem 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-date-divider span {
+            background: var(--card-bg, #ffffff);
+            color: var(--text-color, #475569);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color, #e2e8f0);
+            text-transform: capitalize;
+        }
+
+        body.dark-theme .chat-date-divider span {
+            background: var(--darker-bg, #1e293b);
+            color: #94a3b8;
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
         /* Sidebar Styles */
         .sidebar {
             position: fixed;
@@ -1823,14 +1852,17 @@
         /* Histórico e Balões de Conversa */
         .chat-window-messages {
             padding: 2rem !important;
-            background: #f1f5f9 !important;
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px) !important;
-            background-size: 24px 24px !important;
+            background-image: url('/fundo/Fundo_Whatsapp_claro.png') !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
         }
 
         body.dark-theme .chat-window-messages {
-            background: #090d16 !important;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.02) 1.2px, transparent 1.2px) !important;
+            background-image: url('/fundo/funda_whatsapp_escuro.png') !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
         }
 
         .chat-bubble {
@@ -2009,6 +2041,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="expediente.html">
+                        <i class="fas fa-clock"></i>
+                        <span>Horário de Funcionamento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="kanban.html">
                         <i class="fas fa-tasks"></i>
                         <span>Kanban</span>
@@ -2056,11 +2094,38 @@
                 <h1 class="page-title">Atendimento via WhatsApp</h1>
             </div>
             <div class="top-bar-right d-flex align-items-center gap-3">
-                <div style="width: 220px;">
-                    <select id="botSelect" class="form-select" onchange="changeBot()" style="border-radius: 12px;">
-                        <option value="">Selecione um Bot...</option>
-                    </select>
+                <!-- Elemento Oculto para compatibilidade com o JS legado -->
+                <select id="botSelect" style="display: none;">
+                    <option value="">Selecione um Bot...</option>
+                </select>
+
+                <!-- Dropdown de Notificações Armazenadas -->
+                <div class="dropdown" id="notificationDropdown" style="position: relative;">
+                    <button class="btn btn-outline-secondary position-relative" id="notificationBellBtn"
+                        onclick="toggleNotificationMenu(event)" style="border-radius: 12px; padding: 0.5rem 0.75rem;">
+                        <i class="fas fa-bell"></i>
+                        <span id="notificationBadge"
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                            style="font-size: 0.65rem;">
+                            0
+                        </span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg" id="notificationMenu"
+                        style="width: 340px; max-height: 400px; overflow-y: auto; border-radius: 12px; display: none; position: absolute; right: 0; top: 100%; z-index: 1000; background: var(--card-bg, #212529); border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15)); margin-top: 10px;">
+                        <div class="d-flex justify-content-between align-items-center p-3 border-bottom"
+                            style="border-bottom-color: var(--border-color, rgba(255, 255, 255, 0.1)) !important;">
+                            <h6 class="mb-0 fw-bold" style="color: var(--text-color, #f8f9fa);"><i
+                                    class="fas fa-bell me-2 text-warning"></i> Notificações</h6>
+                            <button class="btn btn-link btn-sm text-decoration-none p-0 text-muted"
+                                onclick="markAllNotificationsAsRead(event)" style="font-size: 0.75rem;">Limpar
+                                todas</button>
+                        </div>
+                        <div id="notificationList" class="py-1">
+                            <div class="text-center p-4 text-muted small">Nenhuma notificação nova</div>
+                        </div>
+                    </div>
                 </div>
+
                 <button class="btn btn-outline-secondary" onclick="toggleTheme()" title="Alternar Tema"
                     style="border-radius: 12px; padding: 0.5rem 0.75rem;">
                     <i class="fas fa-moon" id="themeIcon"></i>
@@ -2115,10 +2180,6 @@
                                 </div>
                             </div>
                             <div class="chat-header-actions">
-                                <button class="btn btn-sm btn-outline-success me-2" onclick="startCallSimulated()"
-                                    title="Ligar via WhatsApp">
-                                    <i class="fas fa-phone-alt"></i> Ligar
-                                </button>
                                 <button class="btn btn-sm btn-success d-none" id="captureBtn" onclick="captureChat()">
                                     Capturar Atendimento
                                 </button>
@@ -2222,7 +2283,7 @@
                         </div>
                         <div class="info-detail-item">
                             <span class="info-detail-label"><i class="fas fa-user text-success"></i> Atendente</span>
-                            <span class="info-detail-value" id="infoAttendant">Robô IA</span>
+                            <span class="info-detail-value" id="infoAttendant">Suporte Itec</span>
                         </div>
                         <div class="info-detail-item">
                             <span class="info-detail-label"><i class="fas fa-robot text-warning"></i> Bot</span>
@@ -2252,25 +2313,39 @@
         </div>
     </div>
 
-    <!-- Overlay de Chamada Simulada -->
+    <!-- Overlay de Chamada Real (WebRTC) -->
     <div class="call-overlay" id="callOverlay">
-        <div class="call-avatar">
+        <video id="operatorRemoteVideo" autoplay playsinline
+            style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; display: none; z-index: 1;"></video>
+        <video id="operatorLocalVideo" autoplay muted playsinline
+            style="position: absolute; bottom: 100px; right: 20px; width: 120px; height: 160px; object-fit: cover; border-radius: 8px; border: 2px solid white; display: none; z-index: 2; transform: scaleX(-1);"></video>
+
+        <div class="call-avatar" id="operatorCallAvatar" style="z-index: 2;">
             <span id="callAvatarText">C</span>
             <div class="call-avatar-waves"></div>
             <div class="call-avatar-waves"></div>
             <div class="call-avatar-waves"></div>
         </div>
-        <div class="call-name" id="callNameText">Cliente</div>
-        <div class="call-status" id="callStatusText">Chamando...</div>
+        <div class="call-name" id="callNameText" style="z-index: 2;">Cliente</div>
+        <div class="call-status" id="callStatusText" style="z-index: 2;">Chamando...</div>
 
-        <div class="call-actions-row">
-            <button class="call-action-btn mute" id="callMuteBtn" onclick="toggleCallMute()">
-                <i class="fas fa-microphone-slash"></i>
+        <div class="call-actions-row" id="outgoingCallActions" style="z-index: 2;">
+            <button class="call-action-btn mute" id="callMuteBtn" onclick="toggleCallMute()" title="Mutar">
+                <i class="fas fa-microphone" id="operatorMuteIcon"></i>
             </button>
-            <button class="call-action-btn video" onclick="toggleCallVideo()">
-                <i class="fas fa-video"></i>
+            <button class="call-action-btn video" id="callVideoBtn" onclick="toggleCallVideo()" title="Vídeo">
+                <i class="fas fa-video-slash" id="operatorVideoIcon"></i>
             </button>
-            <button class="call-action-btn hangup" onclick="hangupCall()">
+            <button class="call-action-btn hangup" onclick="hangupCall()" title="Desligar">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+        <div class="call-actions-row d-none" id="incomingCallActions" style="z-index: 2;">
+            <button class="call-action-btn accept" onclick="acceptIncomingCall()" title="Atender"
+                style="background-color: #25d366; color: white;">
+                <i class="fas fa-phone"></i>
+            </button>
+            <button class="call-action-btn hangup" onclick="hangupCall()" title="Recusar">
                 <i class="fas fa-phone-slash"></i>
             </button>
         </div>
@@ -2360,6 +2435,7 @@
         let callTimer = null;
         let callSeconds = 0;
         let isMuted = false;
+        let currentIncomingCallJid = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             // Check auth
@@ -2391,6 +2467,13 @@
             socket.on('chat-updated', (chat) => {
                 if (!activeBotId || chat.botId === activeBotId) {
                     updateOrAddChat(chat);
+                }
+            });
+
+            socket.on('human-intervention-needed', (data) => {
+                if (!activeBotId || data.botId === activeBotId) {
+                    playNotificationSound();
+                    showInterventionToast(data.contactName, data.contactJid);
                 }
             });
 
@@ -2510,8 +2593,33 @@
                 }
             });
 
+            socket.on('whatsapp-incoming-call', (data) => {
+                if (!activeBotId || data.botId === activeBotId) {
+                    currentIncomingCallJid = data.contactJid;
+
+                    // Mostrar overlay em modo de recebimento
+                    const overlay = document.getElementById('callOverlay');
+                    overlay.style.display = 'flex';
+
+                    document.getElementById('callNameText').innerText = data.contactName;
+                    document.getElementById('callAvatarText').innerText = data.contactName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                    document.getElementById('callStatusText').innerText = 'Recebendo chamada de voz...';
+
+                    // Mostrar botões de chamada recebida e ocultar os normais
+                    document.getElementById('outgoingCallActions').classList.add('d-none');
+                    document.getElementById('incomingCallActions').classList.remove('d-none');
+
+                    // Iniciar ringtone
+                    playIncomingRingtone();
+
+                    // Atualizar lista de notificações
+                    loadNotifications();
+                }
+            });
+
             // Carregar bots
             loadBots();
+            loadNotifications();
 
             // Popular emojis
             const emojis = ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🤩", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕", "🤑", "🤠", "😈", "👿", "👹", "👺", "🤡", "💩", "👻", "💀", "☠️", "👽", "👾", "🤖", "🎃", "😺", "😸", "😹", "😻", "😼", "😽", "🙀", "😿", "😾", "👋", "🤚", "🖐️", "✋", "🖖", "👌", "🤌", "🤏", "✌️", "🤞", "🫰", "🤟", "🤘", "🤙", "👈", "👉", "👆", "🖕", "👇", "☝️", "👍", "👎", "✊", "👊", "🤛", "🤜", "👏", "🙌", "👐", "🤲", "🤝", "🙏", "✍️", "💅", "🤳", "💪", "🦾", "🦿", "🦵", "🦶", "👂", "🦻", "👃", "🧠", "🫀", "🫁", "🦷", "🦴", "👀", "👁️", "👅", "👄", "💋", "🩸"];
@@ -2780,10 +2888,11 @@
                     lastMsgHtml = `<span class="text-success fw-bold blinking-text"><i class="fas fa-microphone me-1"></i> gravando áudio...</span>`;
                 }
 
+                const needsHumanBadge = chat.needsHuman ? `<span class="badge bg-danger text-light ms-1" style="font-size: 0.65rem; vertical-align: middle; padding: 2px 4px;"><i class="fas fa-exclamation-triangle"></i> Ajuda</span>` : '';
                 div.innerHTML = `
                     ${avatarHtml}
                     <div class="chat-item-details">
-                        <div class="chat-item-name">${chat.contactName} ${botBadgeHtml}</div>
+                        <div class="chat-item-name">${chat.contactName} ${botBadgeHtml}${needsHumanBadge}</div>
                         <div class="chat-item-last-msg">${lastMsgHtml}</div>
                     </div>
                     <div class="chat-item-meta">
@@ -2830,7 +2939,7 @@
                 document.getElementById('chatInfoPanel').classList.add('d-none');
             }
 
-            document.getElementById('activeChatName').innerText = selectedChat.contactName;
+            document.getElementById('activeChatName').innerHTML = escapeHtml(selectedChat.contactName) + (selectedChat.needsHuman ? ' <span class="badge bg-danger text-light ms-1" style="font-size: 0.75rem; padding: 3px 6px; vertical-align: middle;"><i class="fas fa-exclamation-triangle"></i> Requer Intervenção Humana</span>' : '');
             document.getElementById('infoName').innerText = selectedChat.contactName;
             document.getElementById('activeChatPhone').innerText = selectedChat.contactJid.split('@')[0];
             updateHeaderPresence();
@@ -2888,7 +2997,7 @@
                 if (attachmentBtn) attachmentBtn.disabled = true;
                 document.getElementById('infoStatus').innerText = selectedChat.status === 'finished' ? "Finalizado" : "Aguardando";
                 document.getElementById('infoStatus').className = selectedChat.status === 'finished' ? "info-detail-value text-secondary" : "info-detail-value text-warning";
-                document.getElementById('infoAttendant').innerText = "Robô IA";
+                document.getElementById('infoAttendant').innerText = "Suporte Itec";
             }
         }
 
@@ -3077,6 +3186,32 @@
                 return;
             }
 
+            // Função para obter o rótulo do dia
+            function getDayLabel(date) {
+                const today = new Date();
+                const messageDate = new Date(date);
+
+                // Comparar apenas os dias ignorando as horas
+                const todayDateOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                const messageDateOnly = new Date(messageDate.getFullYear(), messageDate.getMonth(), messageDate.getDate());
+
+                const diffTime = todayDateOnly - messageDateOnly;
+                const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays === 0) {
+                    return "Hoje";
+                } else if (diffDays === 1) {
+                    return "Ontem";
+                } else if (diffDays === 2) {
+                    return "Anteontem";
+                } else {
+                    const day = messageDate.getDate().toString().padStart(2, '0');
+                    const month = (messageDate.getMonth() + 1).toString().padStart(2, '0');
+                    const year = messageDate.getFullYear();
+                    return `${day}/${month}/${year}`;
+                }
+            }
+
             // Salva histórico na variável global para referência nas citações
             currentChatHistory = JSON.parse(JSON.stringify(history));
 
@@ -3095,14 +3230,24 @@
                 }
             });
 
+            let lastDayLabel = "";
+
             currentChatHistory.forEach(msg => {
+                const date = new Date(msg.createdAt || Date.now());
+                const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                const dayLabel = getDayLabel(date);
+                if (dayLabel !== lastDayLabel) {
+                    lastDayLabel = dayLabel;
+                    const divider = document.createElement('div');
+                    divider.className = "chat-date-divider";
+                    divider.innerHTML = `<span>${dayLabel}</span>`;
+                    container.appendChild(divider);
+                }
+
                 const isSent = msg.direction === 'assistant';
                 const div = document.createElement('div');
                 div.className = `chat-bubble ${isSent ? 'sent' : 'received'}`;
-
-                // Formatar hora
-                const date = new Date(msg.createdAt || Date.now());
-                const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
                 // Renderiza mensagem de citação se houver
                 let quoteHtml = "";
@@ -3189,7 +3334,7 @@
 
                 let senderHtml = "";
                 if (isSent) {
-                    const sender = msg.senderName || "Robô IA";
+                    const sender = msg.senderName || "Suporte Itec";
                     senderHtml = `<div class="chat-bubble-sender">${escapeHtml(sender)}</div>`;
                 } else if (msg.senderName) {
                     senderHtml = `<div class="chat-bubble-sender">${escapeHtml(msg.senderName)}</div>`;
@@ -3678,6 +3823,75 @@
                 .replace(/'/g, "&#039;");
         }
 
+        function showInterventionToast(contactName, contactJid) {
+            let toastContainer = document.getElementById('intervention-toast-container');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'intervention-toast-container';
+                toastContainer.style.position = 'fixed';
+                toastContainer.style.top = '20px';
+                toastContainer.style.right = '20px';
+                toastContainer.style.zIndex = '9999';
+                toastContainer.style.display = 'flex';
+                toastContainer.style.flexDirection = 'column';
+                toastContainer.style.gap = '10px';
+                document.body.appendChild(toastContainer);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-alert-intervention';
+            toast.style.background = 'var(--card-bg, #212529)';
+            toast.style.color = 'var(--text-color, #f8f9fa)';
+            toast.style.borderLeft = '4px solid #dc3545';
+            toast.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            toast.style.padding = '12px 20px';
+            toast.style.borderRadius = '6px';
+            toast.style.display = 'flex';
+            toast.style.alignItems = 'center';
+            toast.style.justifyContent = 'space-between';
+            toast.style.minWidth = '300px';
+            toast.style.cursor = 'pointer';
+            toast.style.transition = 'all 0.3s ease';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-20px)';
+
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="background: rgba(220, 53, 69, 0.15); color: #dc3545; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: bold; font-size: 0.9rem;">Intervenção Requerida</div>
+                        <div style="font-size: 0.8rem; opacity: 0.85;"><b>${escapeHtml(contactName)}</b> precisa de ajuda!</div>
+                    </div>
+                </div>
+                <button style="background: none; border: none; color: inherit; cursor: pointer; font-size: 1rem; opacity: 0.6; padding: 4px;" onclick="event.stopPropagation(); this.parentElement.remove();">&times;</button>
+            `;
+
+            toast.onclick = () => {
+                const foundChat = chats.find(c => c.contactJid === contactJid);
+                if (foundChat) {
+                    selectChat(foundChat);
+                }
+                toast.remove();
+            };
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            }, 10);
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 10000);
+        }
+
         // Enviar mensagem normal
         async function sendChatMsg() {
             const input = document.getElementById('chatInput');
@@ -3871,6 +4085,33 @@
             }, 1000);
         }
 
+        function playIncomingRingtone() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            playWhatsAppRingtoneTone();
+        }
+
+        function acceptIncomingCall() {
+            stopWhatsAppRingtoneTone();
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+
+            // Abrir o chat do contato da chamada
+            const incomingJid = currentIncomingCallJid;
+            if (incomingJid) {
+                const foundChat = chats.find(c => c.contactJid === incomingJid);
+                if (foundChat) {
+                    selectChat(foundChat);
+                }
+            }
+
+            document.getElementById('callStatusText').innerText = 'Chamada atendida. Iniciando chat...';
+            setTimeout(() => {
+                document.getElementById('callOverlay').style.display = 'none';
+            }, 1500);
+        }
+
         // Lógica de Gravação e Envio de Áudio do Microfone
         let mediaRecorder = null;
         let audioChunks = [];
@@ -4042,6 +4283,137 @@
                 phoneEl.innerText = selectedChat.contactJid.split('@')[0];
             }
         }
+
+        // --- SISTEMA DE NOTIFICAÇÕES ---
+        let notifications = [];
+
+        function toggleNotificationMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('notificationMenu');
+            if (menu) {
+                const isHidden = menu.style.display === 'none';
+                menu.style.display = isHidden ? 'block' : 'none';
+                if (isHidden) {
+                    loadNotifications();
+                }
+            }
+        }
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch('/api/notifications', {
+                    headers: getHeaders()
+                });
+                const data = await res.json();
+                notifications = Array.isArray(data) ? data : [];
+
+                // Atualizar badge (apenas as não lidas: isRead === false)
+                const unread = notifications.filter(n => !n.isRead);
+                const badge = document.getElementById('notificationBadge');
+                if (badge) {
+                    badge.innerText = unread.length;
+                    if (unread.length > 0) {
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                }
+
+                // Renderizar lista
+                const list = document.getElementById('notificationList');
+                if (list) {
+                    if (notifications.length === 0) {
+                        list.innerHTML = '<div class="text-center p-4 text-muted small">Nenhuma notificação encontrada</div>';
+                    } else {
+                        list.innerHTML = notifications.map(n => {
+                            const dateStr = new Date(n.createdAt).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                            const isUnread = !n.isRead;
+                            const titleStyle = isUnread ? 'font-weight: bold; color: var(--primary, #0d6efd);' : 'color: var(--text-color, #f8f9fa);';
+                            const itemBg = isUnread ? 'rgba(13, 110, 253, 0.05)' : 'transparent';
+
+                            return `
+                                <div class="p-3 border-bottom position-relative notification-item" style="background: ${itemBg}; border-bottom-color: rgba(255, 255, 255, 0.05) !important; transition: background 0.2s;">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div style="font-size: 0.85rem; ${titleStyle}">${escapeHtml(n.title)}</div>
+                                        <div style="font-size: 0.7rem; color: #6c757d; white-space: nowrap;">${dateStr}</div>
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-color, #f8f9fa); opacity: 0.8; margin-top: 4px; padding-right: 20px;">
+                                        ${escapeHtml(n.message)}
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span style="font-size: 0.65rem; color: #6c757d;">Enviado por: ${escapeHtml(n.sentBy || 'Sistema')}</span>
+                                        <div class="d-flex gap-2">
+                                            ${isUnread ? `
+                                                <button class="btn btn-sm btn-link text-decoration-none p-0" onclick="markAsRead('${n.id}', event)" style="font-size: 0.7rem; color: var(--primary, #0d6efd);">Lida</button>
+                                            ` : ''}
+                                            <button class="btn btn-sm btn-link text-decoration-none p-0 text-danger" onclick="deleteNotificationItem('${n.id}', event)" style="font-size: 0.7rem;"><i class="fas fa-trash-alt"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+            } catch (err) {
+                console.error('Erro ao carregar notificações:', err);
+            }
+        }
+
+        async function markAsRead(id, event) {
+            if (event) event.stopPropagation();
+            try {
+                const res = await fetch(`/api/notifications/${id}/read`, {
+                    method: 'PUT',
+                    headers: getHeaders()
+                });
+                if (res.ok) {
+                    loadNotifications();
+                }
+            } catch (err) {
+                console.error('Erro ao marcar notificação como lida:', err);
+            }
+        }
+
+        async function deleteNotificationItem(id, event) {
+            if (event) event.stopPropagation();
+            try {
+                const res = await fetch(`/api/notifications/${id}`, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+                if (res.ok) {
+                    loadNotifications();
+                }
+            } catch (err) {
+                console.error('Erro ao excluir notificação:', err);
+            }
+        }
+
+        async function markAllNotificationsAsRead(event) {
+            if (event) event.stopPropagation();
+            const unread = notifications.filter(n => !n.isRead);
+            if (unread.length === 0) return;
+            try {
+                await Promise.all(unread.map(n =>
+                    fetch(`/api/notifications/${n.id}/read`, {
+                        method: 'PUT',
+                        headers: getHeaders()
+                    })
+                ));
+                loadNotifications();
+            } catch (err) {
+                console.error('Erro ao marcar todas como lidas:', err);
+            }
+        }
+
+        // Fechar dropdown de notificações ao clicar fora
+        document.addEventListener('click', function (e) {
+            const dropdown = document.getElementById('notificationDropdown');
+            const menu = document.getElementById('notificationMenu');
+            if (dropdown && menu && !dropdown.contains(e.target)) {
+                menu.style.display = 'none';
+            }
+        });
     </script>
 </body>
 

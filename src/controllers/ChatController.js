@@ -62,7 +62,8 @@ class ChatController {
             const { botId, contactJid } = req.body;
             if (!botId || !contactJid) return res.status(400).json({ error: 'botId e contactJid são obrigatórios' });
 
-            const chat = await ChatService.finishChat(botId, contactJid);
+            const attendantName = req.user?.name || 'Atendente';
+            const chat = await ChatService.finishChat(botId, contactJid, attendantName);
             if (!chat) return res.status(404).json({ error: 'Chat não encontrado ou não atualizado' });
 
             res.json({ success: true, chat });

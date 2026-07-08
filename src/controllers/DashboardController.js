@@ -3,6 +3,7 @@ const path = require('path');
 const { DIRS } = require('../config');
 const BotService = require('../services/BotService');
 const BotManagerService = require('../services/BotManagerService');
+const { getSetting, setSetting } = require('../services/DatabaseService');
 
 class DashboardController {
     constructor() {
@@ -71,6 +72,71 @@ class DashboardController {
             res.json({ apiKey });
         } catch (error) {
             res.status(500).json({ error: error.message });
+        }
+    }
+
+    async getSettings(req, res) {
+        try {
+            const notificationMessageTemplate = await getSetting(
+                'notificationMessageTemplate', 
+                'Olá *{nome}*, você tem uma nova notificação do condomínio (*{titulo}*). Por favor, verifique assim que possível.'
+            );
+            const welcomeMessageTemplate = await getSetting(
+                'welcomeMessageTemplate',
+                'Bem-vindo ao suporte da Itec, como posso ajudar?'
+            );
+            const farewellMessageTemplate = await getSetting(
+                'farewellMessageTemplate',
+                'Seu atendimento foi finalizado. Obrigado pelo contato!'
+            );
+            res.json({ notificationMessageTemplate, welcomeMessageTemplate, farewellMessageTemplate });
+        } catch (error) {
+            console.error('Erro DashboardController.getSettings:', error);
+            res.status(500).json({ error: 'Erro ao carregar configurações' });
+        }
+    }
+
+    async saveSettings(req, res) {
+        try {
+            const { notificationMessageTemplate, welcomeMessageTemplate, farewellMessageTemplate } = req.body;
+            
+            if (notificationMessageTemplate !== undefined) {
+                await setSetting('notificationMessageTemplate', notificationMessageTemplate);
+            }
+            if (welcomeMessageTemplate !== undefined) {
+                await setSetting('welcomeMessageTemplate', welcomeMessageTemplate);
+            }
+            if (farewellMessageTemplate !== undefined) {
+                await setSetting('farewellMessageTemplate', farewellMessageTemplate);
+            }
+
+            res.json({ success: true });
+        } catch (error) {
+            console.error('Erro DashboardController.saveSettings:', error);
+            res.status(500).json({ error: 'Erro ao salvar configurações' });
+        }
+    }
+
+    async getBusinessHours(req, res) {
+        try {
+            const BusinessHoursService = require('../services/BusinessHoursService');
+            const data = await BusinessHoursService.getSettings();
+            res.json(data);
+        } catch (error) {
+            console.error('Erro DashboardController.getBusinessHours:', error);
+            res.status(500).json({ error: 'Erro ao carregar horário de funcionamento' });
+        }
+    }
+
+    async saveBusinessHours(req, res) {
+        try {
+            const { hours, outOfOfficeTemplate } = req.body;
+            const BusinessHoursService = require('../services/BusinessHoursService');
+            await BusinessHoursService.saveSettings(hours, outOfOfficeTemplate);
+            res.json({ success: true });
+        } catch (error) {
+            console.error('Erro DashboardController.saveBusinessHours:', error);
+            res.status(500).json({ error: 'Erro ao salvar horário de funcionamento' });
         }
     }
 }

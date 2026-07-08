@@ -220,6 +220,12 @@ class MigrationService {
                 up: `
                     ALTER TABLE messages ADD COLUMN IF NOT EXISTS "senderName" TEXT;
                 `
+            },
+            {
+                name: '014_chats_needs_human',
+                up: `
+                    ALTER TABLE chats ADD COLUMN IF NOT EXISTS "needsHuman" BOOLEAN DEFAULT FALSE;
+                `
             }
         ];
 

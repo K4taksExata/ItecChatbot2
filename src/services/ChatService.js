@@ -193,6 +193,62 @@ class ChatService {
         }
     }
 
+    async setChatNeedsHuman(botId, contactJid, needsHuman = true) {
+        const db = getDatabase();
+        if (!db) return null;
+
+        try {
+            const ContactService = require('./ContactService');
+            let canonicalJid = contactJid;
+            let alternateJid = null;
+
+            if (contactJid.endsWith('@lid')) {
+                const resolved = await ContactService.getJidByLid(contactJid);
+                if (resolved) {
+                    canonicalJid = resolved;
+                    alternateJid = contactJid;
+                }
+            } else if (contactJid.endsWith('@s.whatsapp.net')) {
+                const resolvedLid = await ContactService.getLidByJid(contactJid);
+                if (resolvedLid) {
+                    alternateJid = resolvedLid;
+                }
+            }
+
+            const jidList = [canonicalJid];
+            if (alternateJid) jidList.push(alternateJid);
+
+            const now = new Date().toISOString();
+
+            const res = await db.query(`
+                UPDATE chats 
+                SET "needsHuman" = $1, "updatedAt" = $2
+                WHERE "botId" = $3 AND "contactJid" = ANY($4)
+                RETURNING *
+            `, [needsHuman, now, botId, jidList]);
+
+            if (res.rows.length > 0) {
+                const chatData = res.rows[0];
+                const io = this.getIo();
+                if (io) {
+                    io.emit('chat-updated', chatData);
+                    if (needsHuman) {
+                        io.emit('human-intervention-needed', {
+                            botId: botId,
+                            contactJid: canonicalJid,
+                            contactName: chatData.contactName
+                        });
+                    }
+                }
+                return chatData;
+            }
+            return null;
+        } catch (error) {
+            console.error('❌ Erro no ChatService.setChatNeedsHuman:', error);
+            return null;
+        }
+    }
+
     async captureChat(botId, contactJid, attendantId, attendantName) {
         const db = getDatabase();
         if (!db) return null;
@@ -237,7 +293,7 @@ class ChatService {
                 // Se existe, atualiza migrando para o canonicalJid
                 const res = await db.query(`
                     UPDATE chats 
-                    SET status = 'attending', "attendantId" = $1, "updatedAt" = $2, "contactJid" = $3
+                    SET status = 'attending', "attendantId" = $1, "updatedAt" = $2, "contactJid" = $3, "needsHuman" = FALSE
                     WHERE "botId" = $4 AND "contactJid" = $5
                     RETURNING *
                 `, [attendantId, now, canonicalJid, botId, existingChat.contactJid]);
@@ -261,8 +317,8 @@ class ChatService {
 
                 const chatId = `chat_${botId}_${canonicalJid.split('@')[0]}`;
                 const insertRes = await db.query(`
-                    INSERT INTO chats (id, "botId", "contactJid", "contactName", status, "attendantId", "profilePicUrl", "createdAt", "updatedAt")
-                    VALUES ($1, $2, $3, $4, 'attending', $5, $6, $7, $7)
+                    INSERT INTO chats (id, "botId", "contactJid", "contactName", status, "attendantId", "profilePicUrl", "createdAt", "updatedAt", "needsHuman")
+                    VALUES ($1, $2, $3, $4, 'attending', $5, $6, $7, $7, FALSE)
                     RETURNING *
                 `, [chatId, botId, canonicalJid, contactName, attendantId, profilePicUrl, now]);
                 chatData = insertRes.rows[0];
@@ -286,7 +342,7 @@ class ChatService {
                 if (botInstance && botInstance.isConnected) {
                     botInstance.sendMessage(
                         canonicalJid,
-                        `Atendimento Capturado pelo atendente ${attendantName}`,
+                        `Atendimento Capturado pelo atendente *${attendantName}*`,
                         null,
                         "Sistema"
                     ).catch(err => console.error('❌ Erro ao enviar mensagem de captura via WhatsApp:', err));
@@ -357,7 +413,7 @@ class ChatService {
         }
     }
 
-    async finishChat(botId, contactJid) {
+    async finishChat(botId, contactJid, attendantName = 'Atendente') {
         const db = getDatabase();
         if (!db) return null;
 
@@ -403,6 +459,36 @@ class ChatService {
                 io.emit('chat-released', {
                     chat: chatData
                 });
+            }
+
+            // Enviar mensagem de encerramento configurada via WhatsApp
+            try {
+                const { getSetting } = require('./DatabaseService');
+                const farewellTemplate = await getSetting(
+                    'farewellMessageTemplate',
+                    'Seu atendimento foi finalizado. Obrigado pelo contato!'
+                );
+
+                if (farewellTemplate && farewellTemplate.trim() !== '') {
+                    const cleanPhone = canonicalJid.split('@')[0];
+                    const farewellMessage = farewellTemplate
+                        .replace(/{nome}/g, chatData.contactName || 'Cliente')
+                        .replace(/{telefone}/g, cleanPhone)
+                        .replace(/{atendente}/g, attendantName);
+
+                    const BotManagerService = require('./BotManagerService');
+                    const botInstance = await BotManagerService.getBotInstance(botId);
+                    if (botInstance && botInstance.isConnected) {
+                        botInstance.sendMessage(
+                            canonicalJid,
+                            farewellMessage,
+                            null,
+                            attendantName
+                        ).catch(err => console.error('❌ Erro ao enviar mensagem de encerramento:', err));
+                    }
+                }
+            } catch (msgErr) {
+                console.error('❌ Erro ao processar envio de mensagem de encerramento:', msgErr);
             }
 
             return chatData;
@@ -452,7 +538,7 @@ class ChatService {
             // 2. Atualizar o chat com o novo atendente
             const res = await db.query(`
                 UPDATE chats 
-                SET status = 'attending', "attendantId" = $1, "updatedAt" = $2, "contactJid" = $3
+                SET status = 'attending', "attendantId" = $1, "updatedAt" = $2, "contactJid" = $3, "needsHuman" = FALSE
                 WHERE "botId" = $4 AND "contactJid" = ANY($5)
                 RETURNING *
             `, [targetAttendantId, now, canonicalJid, botId, jidList]);
@@ -489,7 +575,7 @@ class ChatService {
                 if (botInstance && botInstance.isConnected) {
                     botInstance.sendMessage(
                         canonicalJid,
-                        `Atendimento transferido de ${finalCurrentName} para ${targetAttendantName}`,
+                        `Atendimento transferido de *${finalCurrentName}* para *${targetAttendantName}*`,
                         null,
                         "Sistema"
                     ).catch(err => console.error('❌ Erro ao enviar mensagem de transferência via WhatsApp:', err));

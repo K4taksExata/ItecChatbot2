@@ -36,6 +36,30 @@ async function bootstrap() {
         BotManagerService.setIo(io);
         console.log('✅ Socket.IO configurado');
 
+        // Configurar sinalização de chamadas WebRTC
+        io.on('connection', (socket) => {
+            console.log(`🔌 Cliente Socket.IO conectado: ${socket.id}`);
+
+            socket.on('join-call-room', (roomId) => {
+                socket.join(roomId);
+                console.log(`📞 Socket ${socket.id} entrou na sala de chamada: ${roomId}`);
+                socket.to(roomId).emit('peer-joined', { socketId: socket.id });
+            });
+
+            socket.on('call-signal', ({ roomId, signal }) => {
+                socket.to(roomId).emit('call-signal', { signal, senderId: socket.id });
+            });
+
+            socket.on('end-call', (roomId) => {
+                socket.to(roomId).emit('end-call');
+                console.log(`📞 Chamada finalizada na sala: ${roomId}`);
+            });
+
+            socket.on('disconnect', () => {
+                console.log(`🔌 Cliente Socket.IO desconectado: ${socket.id}`);
+            });
+        });
+
         // 5. Iniciar bots ativos em background (sem travar a subida do servidor)
         BotManagerService.startAllBots().catch(err => {
             console.error('❌ Erro na inicialização em background dos bots:', err);
@@ -60,4 +84,4 @@ async function bootstrap() {
 }
 
 bootstrap();
- // Restarting system... 
+// Restarting system... 

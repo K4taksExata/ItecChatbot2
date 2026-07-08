@@ -71,6 +71,28 @@ class NotificationController {
         const notifications = await NotificationService.listAllNotifications();
         res.json(notifications);
     }
+
+    async markAsRead(req, res) {
+        try {
+            const { id } = req.params;
+            await NotificationService.markNotificationAsRead(id);
+            res.json({ success: true });
+        } catch (error) {
+            console.error('Erro NotificationController.markAsRead:', error);
+            res.status(500).json({ error: 'Erro ao marcar notificação como lida' });
+        }
+    }
+
+    async delete(req, res) {
+        try {
+            const { id } = req.params;
+            await NotificationService.deleteNotification(id);
+            res.json({ success: true });
+        } catch (error) {
+            console.error('Erro NotificationController.delete:', error);
+            res.status(500).json({ error: 'Erro ao excluir notificação' });
+        }
+    }
 }
 
 module.exports = new NotificationController();

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horário de Funcionamento - Itec Chatbot</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --secondary-color: #059669;
+            --accent-color: #34d399;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --darker-bg: #1e293b;
+            --text-light: #ffffff;
+            --text-muted: #94a3b8;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .navbar {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(20px);
+        }
+
+        body.dark-theme .card {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .card-header {
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-theme .form-control,
+        body.dark-theme .form-select {
+            background-color: rgba(15, 23, 42, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .form-control:focus,
+        body.dark-theme .form-select:focus {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .table {
+            color: var(--text-light);
+        }
+
+        body.dark-theme .table th,
+        body.dark-theme .table td {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-brand i {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 16px 16px 0 0 !important;
+            padding: 1.5rem;
+        }
+
+        .card-header h5 {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50px;
+            padding: 0.75rem 1rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-theme .theme-toggle {
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text-light);
+        }
+
+        /* Custom Switch */
+        .form-switch .form-check-input {
+            width: 3em;
+            height: 1.5em;
+            cursor: pointer;
+        }
+
+        .form-switch .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .day-row {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            align-items: center;
+            display: flex;
+        }
+
+        body.dark-theme .day-row {
+            border-bottom-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .day-row:last-child {
+            border-bottom: none;
+        }
+
+        .day-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+            width: 140px;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 90px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar:hover {
+            width: 280px;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            min-height: 70px;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: opacity 0.3s ease;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .sidebar:hover .sidebar-brand {
+            justify-content: flex-start;
+        }
+
+        .sidebar-brand span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-brand span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-brand i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            min-width: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 1rem 0;
+            overflow-y: auto;
+            scrollbar-width: none;
+            /* Firefox */
+            -ms-overflow-style: none;
+            /* IE e Edge */
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            display: none;
+            /* Chrome, Safari e Opera */
+        }
+
+        .sidebar-menu .nav-item {
+            margin: 0.25rem 0;
+        }
+
+        .sidebar-menu .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 8px;
+            margin: 0.25rem 0.5rem;
+            position: relative;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link {
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            margin: 0.25rem 1rem;
+            justify-content: flex-start;
+        }
+
+        .sidebar-menu .nav-link span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .sidebar-menu .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        .sidebar:hover .sidebar-menu .nav-link:hover {
+            transform: translateX(5px);
+        }
+
+        .sidebar-menu .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-menu .nav-link i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+            min-width: 24px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-footer {
+            padding: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+            position: relative;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0.75rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0.5rem;
+            justify-content: center;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .sidebar:hover .user-profile {
+            gap: 0.75rem;
+            justify-content: flex-start;
+            padding-right: 2.2rem;
+        }
+
+        .user-profile .fa-chevron-down {
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .user-profile .fa-chevron-down {
+            opacity: 1;
+        }
+
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar:hover .user-profile:hover {
+            transform: translateX(2px);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .user-info {
+            opacity: 1;
+            width: auto;
+        }
+
+        .user-name {
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .user-menu {
+            position: absolute;
+            bottom: 100%;
+            left: 0.5rem;
+            right: 0.5rem;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: none;
+            backdrop-filter: blur(20px);
+            z-index: 1001;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar:hover .user-menu {
+            left: 1rem;
+            right: 1rem;
+        }
+
+        .user-menu.show {
+            display: block;
+        }
+
+        .user-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .user-menu a span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar:hover .user-menu a span {
+            opacity: 1;
+            width: auto;
+        }
+
+        .user-menu a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .user-menu a i {
+            width: 20px;
+            text-align: center;
+            min-width: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 90px;
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        body.dark-theme .top-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        body.dark-theme .page-title {
+            color: var(--text-light);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Dark theme adjustments */
+        body.dark-theme .sidebar {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        body.dark-theme .sidebar-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-theme .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 280px;
+                transform: translateX(-100%);
+            }
+
+            .sidebar:hover {
+                width: 280px;
+            }
+
+            .sidebar .sidebar-brand span,
+            .sidebar .sidebar-menu .nav-link span,
+            .sidebar .user-info,
+            .sidebar .user-menu a span {
+                opacity: 1 !important;
+                width: auto !important;
+                overflow: visible;
+            }
+
+            .sidebar .sidebar-menu .nav-link {
+                justify-content: flex-start !important;
+                margin: 0.25rem 1rem !important;
+            }
+
+            .sidebar .user-profile {
+                justify-content: space-between !important;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .top-bar {
+                padding: 1rem;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="fas fa-robot"></i>
+                <span>Itec Chatbot</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="atendimento.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Atendimento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="contatos.html">
+                        <i class="fas fa-address-book"></i>
+                        <span>Contatos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mensagens_rapidas.html">
+                        <i class="fas fa-bolt"></i>
+                        <span>Mensagens Rápidas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="usuarios.html">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Usuários do Sistema</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracao.html">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="expediente.html">
+                        <i class="fas fa-clock"></i>
+                        <span>Horário de Funcionamento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="kanban.html">
+                        <i class="fas fa-tasks"></i>
+                        <span>Kanban</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ajuda.html">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Ajuda</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="sidebarAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-role" id="sidebarUserRole">-</div>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+
+            <div class="user-menu" id="userMenu">
+                <a href="#" onclick="window.location.href='/configuracao.html#profile'; return false;">
+                    <i class="fas fa-user-edit"></i> Meu Perfil
+                </a>
+                <a href="#" onclick="toggleTheme(); return false;">
+                    <i class="fas fa-moon"></i> Tema Escuro
+                </a>
+                <a href="#" onclick="logout(); return false;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <h1 class="page-title">Horário de Funcionamento</h1>
+            </div>
+            <div class="top-bar-right">
+                <button class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()" title="Alternar Tema">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4" style="max-width: 1000px;">
+            <div class="row">
+                <!-- Horários de Expediente -->
+                <div class="col-md-7 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5><i class="fas fa-calendar-alt"></i> Expediente Semanal</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-4">Ative os dias da semana em que a sua empresa atende e configure as horas de início e término do expediente.</p>
+                            
+                            <form id="businessHoursForm">
+                                <!-- Segunda -->
+                                <div class="day-row row" data-day="monday">
+                                    <div class="col-sm-4 d-flex align-items-center">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input day-toggle" type="checkbox" id="monday_toggle" checked>
+                                            <label class="form-check-label day-name ms-2" for="monday_toggle">Segunda-feira</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-open text-success"></i></span>
+                                            <input type="time" class="form-control day-start" id="monday_start" value="08:00">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-closed text-danger"></i></span>
+                                            <input type="time" class="form-control day-end" id="monday_end" value="18:00">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Terça -->
+                                <div class="day-row row" data-day="tuesday">
+                                    <div class="col-sm-4 d-flex align-items-center">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input day-toggle" type="checkbox" id="tuesday_toggle" checked>
+                                            <label class="form-check-label day-name ms-2" for="tuesday_toggle">Terça-feira</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-open text-success"></i></span>
+                                            <input type="time" class="form-control day-start" id="tuesday_start" value="08:00">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-closed text-danger"></i></span>
+                                            <input type="time" class="form-control day-end" id="tuesday_end" value="18:00">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Quarta -->
+                                <div class="day-row row" data-day="wednesday">
+                                    <div class="col-sm-4 d-flex align-items-center">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input day-toggle" type="checkbox" id="wednesday_toggle" checked>
+                                            <label class="form-check-label day-name ms-2" for="wednesday_toggle">Quarta-feira</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-open text-success"></i></span>
+                                            <input type="time" class="form-control day-start" id="wednesday_start" value="08:00">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-closed text-danger"></i></span>
+                                            <input type="time" class="form-control day-end" id="wednesday_end" value="18:00">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Quinta -->
+                                <div class="day-row row" data-day="thursday">
+                                    <div class="col-sm-4 d-flex align-items-center">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input day-toggle" type="checkbox" id="thursday_toggle" checked>
+                                            <label class="form-check-label day-name ms-2" for="thursday_toggle">Quinta-feira</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-open text-success"></i></span>
+                                            <input type="time" class="form-control day-start" id="thursday_start" value="08:00">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-closed text-danger"></i></span>
+                                            <input type="time" class="form-control day-end" id="thursday_end" value="18:00">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sexta -->
+                                <div class="day-row row" data-day="friday">
+                                    <div class="col-sm-4 d-flex align-items-center">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input day-toggle" type="checkbox" id="friday_toggle" checked>
+                                            <label class="form-check-label day-name ms-2" for="friday_toggle">Sexta-feira</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-open text-success"></i></span>
+                                            <input type="time" class="form-control day-start" id="friday_start" value="08:00">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-closed text-danger"></i></span>
+                                            <input type="time" class="form-control day-end" id="friday_end" value="18:00">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sábado -->
+                                <div class="day-row row" data-day="saturday">
+                                    <div class="col-sm-4 d-flex align-items-center">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input day-toggle" type="checkbox" id="saturday_toggle">
+                                            <label class="form-check-label day-name ms-2" for="saturday_toggle">Sábado</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-open text-success"></i></span>
+                                            <input type="time" class="form-control day-start" id="saturday_start" value="08:00" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-closed text-danger"></i></span>
+                                            <input type="time" class="form-control day-end" id="saturday_end" value="12:00" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Domingo -->
+                                <div class="day-row row" data-day="sunday">
+                                    <div class="col-sm-4 d-flex align-items-center">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input day-toggle" type="checkbox" id="sunday_toggle">
+                                            <label class="form-check-label day-name ms-2" for="sunday_toggle">Domingo</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-open text-success"></i></span>
+                                            <input type="time" class="form-control day-start" id="sunday_start" value="00:00" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mt-2 mt-sm-0">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text"><i class="fas fa-door-closed text-danger"></i></span>
+                                            <input type="time" class="form-control day-end" id="sunday_end" value="00:00" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensagem Fora de Expediente -->
+                <div class="col-md-5 mb-4">
+                    <div class="card h-100 d-flex flex-column justify-content-between">
+                        <div class="card-header">
+                            <h5><i class="fas fa-comment-slash"></i> Resposta Automática</h5>
+                        </div>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <p class="text-muted small mb-3">Mensagem que será enviada automaticamente quando o cliente entrar em contato fora do horário de expediente.</p>
+                                
+                                <div class="mb-3">
+                                    <label for="outOfOfficeMessageTemplate" class="form-label font-weight-bold">Modelo da Mensagem</label>
+                                    <textarea class="form-control" id="outOfOfficeMessageTemplate" rows="6" placeholder="Digite a mensagem de ausência..."></textarea>
+                                </div>
+
+                                <div class="alert alert-info py-2 px-3 mb-0 small">
+                                    <strong>Variáveis permitidas:</strong><br>
+                                    <code class="text-dark font-weight-bold">{nome}</code> - Nome do contato<br>
+                                    <code class="text-dark font-weight-bold">{telefone}</code> - Número do telefone
+                                </div>
+                            </div>
+
+                            <div class="text-end mt-4">
+                                <button type="button" class="btn btn-primary w-100" id="saveBtn" onclick="saveBusinessHours()">
+                                    <i class="fas fa-save"></i> Salvar Configurações
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Global -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+        <div id="liveToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Função para exibir alertas
+        function showAlert(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastBody = document.getElementById('toastMessage');
+            
+            toastEl.className = `toast align-items-center text-white border-0 bg-${type === 'danger' ? 'danger' : type === 'warning' ? 'warning' : 'success'}`;
+            toastBody.textContent = message;
+            
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+
+        // Função para fazer requisições autenticadas
+        async function authenticatedFetch(url, options = {}) {
+            const authToken = localStorage.getItem('authToken');
+            const userId = localStorage.getItem('userId') || localStorage.getItem('adminId');
+
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+
+            if (userId) {
+                headers['x-user-id'] = userId;
+            }
+
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers
+                });
+
+                if (response.status === 401) {
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = '/login';
+                    throw new Error('Sessão expirada. Redirecionando para login...');
+                }
+
+                return response;
+            } catch (error) {
+                if (error.message && error.message.includes('Sessão expirada')) {
+                    throw error;
+                }
+                console.error('Erro na requisição:', error);
+                throw error;
+            }
+        }
+
+        // Lógica de Toggles dos Dias da Semana
+        document.querySelectorAll('.day-toggle').forEach(toggle => {
+            toggle.addEventListener('change', function() {
+                const row = this.closest('.day-row');
+                const startInput = row.querySelector('.day-start');
+                const endInput = row.querySelector('.day-end');
+                
+                startInput.disabled = !this.checked;
+                endInput.disabled = !this.checked;
+            });
+        });
+
+        // Carregar configurações do Backend
+        async function loadBusinessHours() {
+            try {
+                const response = await authenticatedFetch('/api/business-hours');
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Preencher template de fora de expediente
+                    document.getElementById('outOfOfficeMessageTemplate').value = data.outOfOfficeTemplate || '';
+                    
+                    // Preencher expediente diário
+                    const hours = data.hours || {};
+                    Object.keys(hours).forEach(day => {
+                        const config = hours[day];
+                        const toggle = document.getElementById(`${day}_toggle`);
+                        const start = document.getElementById(`${day}_start`);
+                        const end = document.getElementById(`${day}_end`);
+                        
+                        if (toggle && start && end) {
+                            toggle.checked = !!config.enabled;
+                            start.value = config.start || '08:00';
+                            end.value = config.end || '18:00';
+                            
+                            start.disabled = !config.enabled;
+                            end.disabled = !config.enabled;
+                        }
+                    });
+                } else {
+                    showAlert('Erro ao carregar horários do servidor', 'danger');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar horários:', error);
+                showAlert('Erro ao carregar horários de funcionamento', 'danger');
+            }
+        }
+
+        // Salvar configurações no Backend
+        async function saveBusinessHours() {
+            const saveBtn = document.getElementById('saveBtn');
+            const originalHtml = saveBtn.innerHTML;
+            
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+            
+            try {
+                const hours = {};
+                const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                
+                days.forEach(day => {
+                    const toggle = document.getElementById(`${day}_toggle`);
+                    const start = document.getElementById(`${day}_start`);
+                    const end = document.getElementById(`${day}_end`);
+                    
+                    hours[day] = {
+                        enabled: toggle.checked,
+                        start: start.value,
+                        end: end.value
+                    };
+                });
+                
+                const outOfOfficeTemplate = document.getElementById('outOfOfficeMessageTemplate').value;
+                
+                const response = await authenticatedFetch('/api/business-hours', {
+                    method: 'POST',
+                    body: JSON.stringify({ hours, outOfOfficeTemplate })
+                });
+                
+                if (response.ok) {
+                    showAlert('Horário de funcionamento salvo com sucesso!', 'success');
+                } else {
+                    showAlert('Erro ao salvar horário de funcionamento', 'danger');
+                }
+            } catch (error) {
+                console.error('Erro ao salvar horários:', error);
+                showAlert('Erro de conexão ao salvar horários', 'danger');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalHtml;
+            }
+        }
+
+        // Evento DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBusinessHours();
+        });
+    </script>
+</body>
+
+</html>

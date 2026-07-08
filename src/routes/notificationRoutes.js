@@ -7,5 +7,7 @@ router.get('/', NotificationController.list);
 router.get('/all', requireAdmin, NotificationController.listAll);
 router.post('/', requireAdmin, NotificationController.create);
 router.post('/generate', requireAdmin, NotificationController.generateIA);
+router.put('/:id/read', NotificationController.markAsRead);
+router.delete('/:id', NotificationController.delete);
 
 module.exports = router;

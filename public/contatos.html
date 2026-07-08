@@ -43,6 +43,30 @@
         body.dark-theme {
             background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
             color: var(--text-light);
+            --card-bg: #1e293b;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-theme .modal-content {
+            background: #1e293b !important;
+            color: var(--text-light) !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        body.dark-theme .modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
+        body.dark-theme .modal-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
+        body.dark-theme .modal-content .btn-close {
+            filter: invert(1) grayscale(1) brightness(2);
+        }
+
+        body.dark-theme .text-dark-theme-light {
+            color: var(--text-light) !important;
         }
 
         /* Sidebar Styles */
@@ -529,6 +553,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="expediente.html">
+                        <i class="fas fa-clock"></i>
+                        <span>Horário de Funcionamento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="kanban.html">
                         <i class="fas fa-tasks"></i>
                         <span>Kanban</span>
@@ -670,7 +700,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info border-0 text-dark" style="background: rgba(16, 185, 129, 0.15); font-size: 0.85rem;">
+                    <div class="alert alert-info border-0" style="background: rgba(16, 185, 129, 0.15); font-size: 0.85rem;">
                         <i class="fas fa-info-circle text-success me-2"></i>
                         Cole a lista de contatos no formato <strong>Nome, Telefone</strong> (um por linha) ou selecione um arquivo CSV.
                         <br>Exemplo:
@@ -1069,7 +1099,7 @@
 
         // Ir para Atendimento conversando com este contato
         function startChat(phone, name) {
-            window.location.href = `atendimento.html?botId=${activeBotId}&phone=${phone}&name=${name}`;
+            window.location.href = `atendimento?botId=${activeBotId}&phone=${phone}&name=${name}`;
         }
 
         // Mostrar Notificação Toast

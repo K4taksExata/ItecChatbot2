@@ -7,7 +7,7 @@ const { authenticateRequest, rateLimitMiddleware } = require('./middlewares/auth
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const botRoutes = require('./routes/botRoutes');
-// const notificationRoutes = require('./routes/notificationRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const fileRoutes = require('./routes/fileRoutes');
 const chatRoutes = require('./routes/chatRoutes');
@@ -31,7 +31,7 @@ app.use('/api', rateLimitMiddleware(100, 60000));
 app.use('/api', authRoutes); // Algumas rotas aqui são públicas/anônimas, gerenciadas internamente por authRoutes/authMiddleware
 app.use('/api/users', authenticateRequest, userRoutes);
 app.use('/api/bots', authenticateRequest, botRoutes);
-// app.use('/api/notifications', authenticateRequest, notificationRoutes);
+app.use('/api/notifications', authenticateRequest, notificationRoutes);
 app.use('/api', authenticateRequest, dashboardRoutes);
 app.use('/api', authenticateRequest, fileRoutes);
 app.use('/api', authenticateRequest, chatRoutes);
@@ -42,11 +42,24 @@ app.use('/api', authenticateRequest, quickMessageRoutes);
 app.get('/', (req, res) => res.redirect('/login'));
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'login.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
-// app.get('/user', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'Exata_User.html'))); // Rota desativada - arquivo Exata_User.html não existe no projeto
-app.get('/configuracao.html', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'configuracao.html')));
-app.get('/atendimento.html', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'atendimento.html')));
-app.get('/contatos.html', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'contatos.html')));
-app.get('/mensagens_rapidas.html', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'mensagens_rapidas.html')));
+app.get('/configuracao', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'configuracao.html')));
+app.get('/expediente', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'expediente.html')));
+app.get('/atendimento', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'atendimento.html')));
+app.get('/contatos', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'contatos.html')));
+app.get('/mensagens_rapidas', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'mensagens_rapidas.html')));
+app.get('/usuarios', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'usuarios.html')));
+app.get('/kanban', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'kanban.html')));
+app.get('/ajuda', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'ajuda.html')));
+
+// Redirecionamento de rotas legadas com .html para a URL limpa correspondente
+app.get('/index.html', (req, res) => {
+    const query = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';
+    res.redirect(`/dashboard${query}`);
+});
+app.get('/:page.html', (req, res) => {
+    const query = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';
+    res.redirect(`/${req.params.page}${query}`);
+});
 
 // Servir arquivos estáticos (Frontend legado)
 app.use(express.static(path.join(__dirname, '..', 'public'), { index: false }));

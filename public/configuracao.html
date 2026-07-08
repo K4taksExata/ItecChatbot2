@@ -1395,6 +1395,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="expediente.html">
+                        <i class="fas fa-clock"></i>
+                        <span>Horário de Funcionamento</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="kanban.html">
                         <i class="fas fa-tasks"></i>
                         <span>Kanban</span>
@@ -1538,10 +1544,17 @@
                                     </div>
 
                                     <div class="mb-3 mt-3">
-                                        <label class="form-label">Mensagem Padrão do WhatsApp</label>
-                                        <textarea class="form-control" id="notificationMessageTemplate"
-                                            rows="3">Olá *{nome}*, você tem uma nova notificação do condomínio (*{titulo}*). Por favor, verifique assim que possível.</textarea>
-                                        <small class="text-muted">Variáveis: {nome}, {titulo}</small>
+                                        <label class="form-label">Mensagem de Boas-vindas (Início de Conversa)</label>
+                                        <textarea class="form-control" id="welcomeMessageTemplate"
+                                            rows="3">Bem-vindo ao suporte da Itec, como posso ajudar?</textarea>
+                                        <small class="text-muted">Variáveis: {nome}, {telefone}</small>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Mensagem de Encerramento (Finalização)</label>
+                                        <textarea class="form-control" id="farewellMessageTemplate"
+                                            rows="3">Seu atendimento foi finalizado. Obrigado pelo contato!</textarea>
+                                        <small class="text-muted">Variáveis: {nome}, {telefone}, {atendente}</small>
                                     </div>
 
                                     <button class="btn btn-success btn-sm" onclick="saveNotificationSettings()">
@@ -1821,8 +1834,11 @@
                 const response = await authenticatedFetch('/api/settings');
                 if (response.ok) {
                     const data = await response.json();
-                    if (data.notificationMessageTemplate) {
-                        document.getElementById('notificationMessageTemplate').value = data.notificationMessageTemplate;
+                    if (data.welcomeMessageTemplate) {
+                        document.getElementById('welcomeMessageTemplate').value = data.welcomeMessageTemplate;
+                    }
+                    if (data.farewellMessageTemplate) {
+                        document.getElementById('farewellMessageTemplate').value = data.farewellMessageTemplate;
                     }
                 }
             } catch (error) {
@@ -1839,10 +1855,14 @@
         // Salvar configurações de notificação
         async function saveNotificationSettings() {
             try {
-                const template = document.getElementById('notificationMessageTemplate').value;
+                const welcomeTemplate = document.getElementById('welcomeMessageTemplate').value;
+                const farewellTemplate = document.getElementById('farewellMessageTemplate').value;
                 const response = await authenticatedFetch('/api/settings', {
                     method: 'POST',
-                    body: JSON.stringify({ notificationMessageTemplate: template })
+                    body: JSON.stringify({ 
+                        welcomeMessageTemplate: welcomeTemplate,
+                        farewellMessageTemplate: farewellTemplate
+                    })
                 });
 
                 if (response.ok) {
