@@ -1,3 +1,9 @@
 node_modules/
 .env
 uploads/
+auth_info/
+bot-configs/
+extracted_texts/
+qa_files/
+temp/
+temp_audio/
